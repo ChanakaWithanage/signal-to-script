@@ -58,7 +58,7 @@ In gold-signal-room-alerts, preserving DB binding and the one-minute cron:
 
 - TELEGRAM_BOT_TOKEN = same bot secret
 - PUBLIC_TELEGRAM_ENABLED = true
-- PUBLIC_TELEGRAM_CHANNEL = your @public username
+- PUBLIC_TELEGRAM_CHANNEL = your @public username (or a separate numeric -100... free-channel ID)
 - VIP_TELEGRAM_ENABLED = true
 - VIP_TELEGRAM_CHANNEL = same numeric -100... ID
 
@@ -66,7 +66,7 @@ If deploying via Wrangler, edit the actual gold-membership/workers/wrangler.toml
 
     npx wrangler deploy --config gold-membership/workers/wrangler.toml
 
-The existing free channel posts after the 30-minute public delay. Gold VIP posts on confirmed signals without that extra delay. Both show strategy-derived stop-loss for entries and explain that this strategy has no fixed take-profit level; its exit is announced by an EXIT alert. The Worker also removes expired or disconnected VIP members.
+The existing free channel posts after the 30-minute public delay. Gold VIP posts on confirmed signals without that extra delay. The Cron Worker prefers XAUUSD spot 15-minute candles from biquote; delayed Yahoo futures are prohibited for VIP/free Telegram publishing. A confirmed event more than five minutes old is withheld from VIP rather than misrepresented as live. The source must actually be fresh: no provider can guarantee zero latency. Both show strategy-derived stop-loss for entries and explain that this strategy has no fixed take-profit level; its exit is announced by an EXIT alert. The Worker also removes expired or disconnected VIP members.
 
 ## 6. NOWPayments crypto checkout on Gold Pages
 
