@@ -68,8 +68,9 @@ async function biquoteFeed(days,now,{recentOnly=false}={}){
  // For historical web charts, request older spot candles in <=7-day windows.
  // Each window contains fewer than the provider's documented 1000-bar limit.
  // A partial backfill never replaces the recent live bars or invents history.
- if(!recentOnly&&latest[0].time>now-(days-2)*DAY_MS){
-  const first=now-(days+1)*DAY_MS,until=latest[0].time,windows=[];
+ const firstRecent=latest.reduce((oldest,b)=>Math.min(oldest,b.time),Infinity);
+ if(!recentOnly&&firstRecent>now-(days-2)*DAY_MS){
+  const first=now-(days+1)*DAY_MS,until=firstRecent,windows=[];
   for(let start=first;start<until;start+=7*DAY_MS){
    const query=new URLSearchParams({interval:'15m',limit:'1000',
     from:new Date(start).toISOString(),to:new Date(Math.min(start+7*DAY_MS,until)).toISOString()});
