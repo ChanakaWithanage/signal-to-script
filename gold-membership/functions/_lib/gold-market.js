@@ -56,32 +56,13 @@ async function yahooFeed(host,days,now,{proxy=false}={}){
  const json=await getJson(url,proxy?8500:6500);
  return cleanFeed(yahooBars(json),'COMEX gold futures · Yahoo Finance','GC=F',days,now);
 }
-// biquote publishes spot XAUUSD candles aggregated from live ticks. Unlike the
-// old Yahoo-first path, the signal Worker can poll its most recent 1000 M15 bars
-// without relying on delayed futures quotes. The last, still-open candle is
-// always excluded by biquoteBars().
-async function biquoteFeed(days,now,{recentOnly=false}={}){
- const endpoint='https://biquote.io/api/XAUUSD/ohlc';
- const latest=biquoteBars(await getJson(endpoint+'?interval=15m&limit=1000',7000));
- if(!latest.length)throw Error('Gold spot provider returned no closed candles');
- let bars=latest;
- // For historical web charts, request older spot candles in <=7-day windows.
- // Each window contains fewer than the provider's documented 1000-bar limit.
- // A partial backfill never replaces the recent live bars or invents history.
- const firstRecent=latest.reduce((oldest,b)=>Math.min(oldest,b.time),Infinity);
- if(!recentOnly&&firstRecent>now-(days-2)*DAY_MS){
-  const first=now-(days+1)*DAY_MS,until=firstRecent,windows=[];
-  for(let start=first;start<until;start+=7*DAY_MS){
-   const query=new URLSearchParams({interval:'15m',limit:'1000',
-    from:new Date(start).toISOString(),to:new Date(Math.min(start+7*DAY_MS,until)).toISOString()});
-   windows.push(getJson(endpoint+'?'+query,8000).then(biquoteBars));
-  }
-  const results=await Promise.allSettled(windows);
-  for(const result of results)if(result.status==='fulfilled')bars=bars.concat(result.value);
-  if(results.some(result=>result.status==='rejected'))
-   console.warn('Some Gold spot history windows were unavailable; keeping genuine available candles');
- }
- return cleanFeed(bars,'Gold spot · biquote live candles','XAUUSD',days,now);
+// biquote publishes rolling spot XAUUSD candles aggregated from live ticks.
+// Its M15 endpoint retains at most 192 bars (~2 trading days), not a full
+// 30-day archive. Older spot bars accumulate in our own D1 archive over time.
+// Never invent an extended history with ineffective from/to pagination.
+async function biquoteFeed(days,now){
+ const json=await getJson('https://biquote.io/api/XAUUSD/ohlc?interval=15m&limit=192',7000);
+ return cleanFeed(biquoteBars(json),'Gold spot · biquote live candles','XAUUSD',days,now);
 }
 const cache=new Map(),inflight=new Map();
 async function enrichWithArchive(db,feed,days,now){
@@ -110,8 +91,15 @@ export async function fetchGoldCandles(days=30,{db=null,waitUntil=null,recentOnl
  const promise=(async()=>{
   let feed=null;
   try{
-   feed=await biquoteFeed(days,now,{recentOnly});
-   feed=await enrichWithArchive(db,feed,days,now);
+   const spot=await enrichWithArchive(db,await biquoteFeed(days,now),days,now);
+   if(recentOnly||requireSpot||spot.availableDays>=days-3){
+    feed=spot;
+   }else{
+    // Keep older 30/60-day historical charts while the spot archive builds.
+    // Do not mix COMEX futures bars into a spot series or trade on futures data.
+    const archived=keepGoldHistory(db,waitUntil,spot);
+    if(archived&&typeof waitUntil!=='function')await archived;
+   }
   }catch(error){
    console.error('Spot Gold feed unavailable',String(error.message||error).slice(0,140));
    if(requireSpot)throw new Error('Fresh XAUUSD spot candles unavailable; withholding live alerts');
