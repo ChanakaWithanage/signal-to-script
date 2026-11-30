@@ -113,9 +113,9 @@ export async function runPublicChannel(env,feed,now=Date.now(),sender=sendTelegr
    await sender(config,{text:p.text,reply_markup:p.reply_markup});
    await db.prepare("UPDATE gold_public_channel_posts SET status='sent',updated_ms=? WHERE channel=? AND post_id=?").bind(Date.now(),config.chat,p.id).run();
    sent++;
-  }catch{
+  }catch(error){
    await db.prepare("UPDATE gold_public_channel_posts SET status='failed',updated_ms=? WHERE channel=? AND post_id=?").bind(Date.now(),config.chat,p.id).run();
-   console.error('Public Telegram post failed',p.id);
+   console.error('Public Telegram post failed',p.id,String(error.message||error).slice(0,100));
   }
  }
  return {enabled:true,sent};
