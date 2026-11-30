@@ -57,6 +57,8 @@ test('Public publishing is explicitly opt-in and targets only a named channel',(
  assert.equal(publicChannelConfig({PUBLIC_TELEGRAM_CHANNEL:'@goldroom',TELEGRAM_BOT_TOKEN:'token'}),null);
  assert.equal(publicChannelConfig({PUBLIC_TELEGRAM_ENABLED:'true',PUBLIC_TELEGRAM_CHANNEL:'123456',TELEGRAM_BOT_TOKEN:'token'}),null);
  assert.deepEqual(publicChannelConfig({PUBLIC_TELEGRAM_ENABLED:'true',PUBLIC_TELEGRAM_CHANNEL:'@goldroom',TELEGRAM_BOT_TOKEN:'token'}),{chat:'@goldroom',token:'token'});
+ assert.deepEqual(publicChannelConfig({PUBLIC_TELEGRAM_ENABLED:'true',PUBLIC_TELEGRAM_CHANNEL:'-1001234567890',TELEGRAM_BOT_TOKEN:'token'}),{chat:'-1001234567890',token:'token'});
+ assert.equal(publicChannelConfig({PUBLIC_TELEGRAM_ENABLED:'true',PUBLIC_TELEGRAM_CHANNEL:'-1001234567890',VIP_TELEGRAM_CHANNEL:'-1001234567890',TELEGRAM_BOT_TOKEN:'token'}),null);
 });
 test('First scan sets baseline and repeated scans do not duplicate posted messages',async()=>{
  const state=new Map(),claims=new Set(),messages=[];
