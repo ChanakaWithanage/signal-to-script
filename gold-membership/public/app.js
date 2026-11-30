@@ -322,7 +322,9 @@ function renderData(data){
  // Live spot signals are independent of the historical chart's GC=F candles.
  // Never display an old futures event as a new live VIP signal.
  const liveCurrent=realtime?data.live.current:null;
- setMetrics(data);setStatus(liveCurrent?{...data,current:liveCurrent}:data);
+ const statusCurrent=state.member?(liveCurrent||{status:'Waiting for fresh XAUUSD spot candles',
+   position:null,range:null,lastEvent:null}):data.current;
+ setMetrics(data);setStatus({...data,current:statusCurrent});
  renderSignals(data);renderTrades(data);draw(data);
  const latest=liveCurrent?.lastEvent||null;
  if(realtime&&previousEventId&&latest?.id&&latest.id!==previousEventId&&
@@ -335,6 +337,10 @@ function renderData(data){
   for(const id of ['hero-tier','results-delay'])$(id).textContent=label;
   $('chart-delay-label').textContent=realtime?'LIVE XAUUSD SIGNALS':'SPOT FEED NOT CURRENT';
   $('status-kicker').textContent=realtime?'LIVE SPOT STRATEGY STATUS':'VIP · WAITING FOR SPOT FEED';
+  if(!realtime){
+   $('hero-title').innerHTML='Your VIP dashboard. <em>Waiting for fresh Gold data.</em>';
+   $('hero-event-time').textContent='Live signals paused until fresh XAUUSD spot candles arrive';
+  }
  }
  $('feed-description').textContent=data.market.symbol+' · '+data.market.interval+' historical chart · '+
   (state.member?(realtime?'Live XAUUSD spot signals in Strategy Status':'Live spot alerts paused until fresh data'):
