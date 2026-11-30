@@ -321,12 +321,22 @@ function renderData(data){
  setMetrics(data);setStatus(data);renderSignals(data);renderTrades(data);draw(data);
  const latest=data.current?.lastEvent;
  if(state.member&&previousEventId&&latest?.id&&latest.id!==previousEventId&&
-    Date.now()-latest.time<5*60000){
+    Date.now()-(latest.time+15*60000)<5*60000){
   toast('REAL-TIME GOLD ALERT · '+eventName(latest)+' at '+currency(latest.price));
  }
  state.lastEventId=latest?.id||null;
- $('feed-description').textContent=data.market.symbol+' · '+data.market.interval+' candles · '+(state.member?'Real-time member alerts':'30-minute delayed public view');
- $('chart-asof').textContent='Latest released candle closed '+when(Date.parse(data.market.lastClosedBar))+(data.market.stale?' · Feed may be stale':'');
+ const realtime=!!data.market.liveSpotAvailable;
+ if(state.member&&!realtime){
+  for(const id of ['hero-tier','results-delay'])$(id).textContent='VIP MEMBER · UPSTREAM FEED NOT CURRENT';
+  $('chart-delay-label').textContent='WAITING FOR FRESH MARKET DATA';
+  $('status-kicker').textContent='MEMBER STATUS · DATA DELAYED';
+ }
+ $('feed-description').textContent=data.market.symbol+' · '+data.market.interval+' candles · '+
+   (state.member?(realtime?'Fresh spot candle feed · VIP alerts enabled':'Feed lag · VIP live signals withheld until fresh'):
+    '30-minute delayed public view');
+ $('chart-asof').textContent='Latest released candle closed '+when(Date.parse(data.market.lastClosedBar))+
+   (state.member&&!realtime?' · Upstream candle age '+data.market.upstreamAgeMinutes+' min; not live':
+    data.market.stale?' · Feed may be stale':'');
  $('chart-source').textContent=data.market.source;
  syncPeriodButtons();
 }
