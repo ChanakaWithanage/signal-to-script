@@ -107,7 +107,7 @@ The member dashboard uses the last cron heartbeat to show whether delivery scann
 
 Use the built-in test-send buttons to verify email/Discord/Telegram separately. Tests are limited to one per channel per member every 10 minutes.
 
-Delivery is triggered by **confirmed 15-minute signals**, not intrabar/tick moves, and actual arrival time also depends on market-data publication and external messaging providers.
+Delivery is triggered by **confirmed 15-minute spot XAUUSD signals**, not intrabar/tick moves. The Worker uses the keyless biquote spot candle feed (see https://biquote.io/docs/), checks each minute and never substitutes the delayed Yahoo futures feed for live alerts. Any confirmed event older than five minutes is withheld rather than sent late as a live signal. This deliberately prioritizes timely alerts over eventual delivery: check the Worker logs and candle timestamps when no signal is sent. The public free channel is separately delayed by 30 minutes. To apply the Worker code changes, deploy **gold-signal-room-alerts** using Wrangler; updating only Cloudflare Pages does not update the Cron Worker.
 
 Cloudflare reference: https://developers.cloudflare.com/workers/configuration/cron-triggers/
 
