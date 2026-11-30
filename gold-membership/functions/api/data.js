@@ -17,6 +17,8 @@ export async function onRequestGet({request,env,waitUntil}){
   if(bars.length<56)return json({error:'Gold market history is temporarily unavailable.'},503);
   const model=runGoldBreakout(bars,{days:requestedDays});
   const performanceUsd=illustrativeGoldResults(model.stats);
+  const upstreamAgeMinutes=Math.max(0,Math.round((Date.now()-Date.parse(feed.asOf))/60000));
+  const liveSpotAvailable=feed.symbol==='XAUUSD'&&!feed.stale&&upstreamAgeMinutes<=5;
   return json({
    ...model,
    trades:model.trades.map(t=>({...t,resultUsd:goldTradeUsd(t.r,performanceUsd?.riskUsd)})),
@@ -25,7 +27,7 @@ export async function onRequestGet({request,env,waitUntil}){
    market:{source:feed.source,symbol:feed.symbol,interval:'15m',
     lastClosedBar:new Date(bars.at(-1).time+BAR_MS).toISOString(),
     availableDays:(bars.at(-1).time-bars[0].time+BAR_MS)/86400000,
-    stale:!!feed.stale}
+    stale:!!feed.stale,upstreamAgeMinutes,liveSpotAvailable}
   });
  }catch(error){console.error('Gold membership data unavailable',error);return json({error:'Market data is refreshing. Please retry shortly.'},503)}
 }
