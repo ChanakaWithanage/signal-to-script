@@ -4,7 +4,7 @@ A simple publication for free TradingView scripts, strategy breakdowns and Pine 
 
 ## Deployment (GitHub + Cloudflare Pages)
 
-1. Create an empty **public** GitHub repository called `signal-to-script` under `ChanakaWithanage`. Do **not** initialize a README because this project already includes one.
+1. Create an empty GitHub repository called `signal-to-script`. Do **not** initialize a README because this project already includes one.
 2. From this folder, run:
 
    ```bash
@@ -12,7 +12,7 @@ A simple publication for free TradingView scripts, strategy breakdowns and Pine 
    git add .
    git commit -m "Launch Signal to Script"
    git branch -M main
-   git remote add origin https://github.com/ChanakaWithanage/signal-to-script.git
+   git remote add origin YOUR_REPOSITORY_URL
    git push -u origin main
    ```
 
@@ -270,8 +270,8 @@ NOWPayments shared widget `iid=5487105772` demonstrates the merchant's $12.49 of
 No real payments should be sent until the entire setup has been tested and the payment provider approves the product category and merchant.
 
 1. **Private source files.** Create a private R2 bucket without `r2.dev` or public custom-domain access. Upload:
-   - `gold-breakout-15m.pine` (recover from [previous git version](https://github.com/ChanakaWithanage/signal-to-script/blob/19841e92aad249008cc4147fa4f80133c596eaf3/public/scripts/gold-breakout-15m.pine))
-   - `supertrend-dema-reversal.pine` (recover from [previous git version](https://github.com/ChanakaWithanage/signal-to-script/blob/19841e92aad249008cc4147fa4f80133c596eaf3/public/scripts/supertrend-dema-reversal.pine))
+   - `gold-breakout-15m.pine` (recover from `git show 19841e92aad249008cc4147fa4f80133c596eaf3:public/scripts/gold-breakout-15m.pine`)
+   - `supertrend-dema-reversal.pine` (recover from `git show 19841e92aad249008cc4147fa4f80133c596eaf3:public/scripts/supertrend-dema-reversal.pine`)
    Bind the R2 bucket to Cloudflare Pages as `PREMIUM_BUCKET`. Keep your D1 binding `DB`. Never enable a public R2 object URL for paid scripts.
 2. **NOWPayments dashboard.** Add and verify a payout wallet and choose the **actual payout cryptocurrency** you intend to receive in your merchant account. Generate an API key and the **IPN secret** from NOWPayments account/payment settings. Do not put either value in git or public client JavaScript.
 3. **Cloudflare Pages configuration.** In production, create encrypted secrets:
