@@ -40,6 +40,7 @@ test('worker ignores old and unconfirmed alerts, including on first deployment',
  const old=e(now-110*60000),fresh=e(now-25*60000),stillOpen=e(now-10*60000);
  const list=[old,fresh,stillOpen,{...fresh,type:'OTHER',id:'other'}];
  assert.deepEqual(eligibleEvents(list,now-70*60000,now),[fresh]);
+ assert.deepEqual(eligibleEvents(list,now-70*60000,now,5*60000),[]);
  assert.deepEqual(eligibleEvents(list,fresh.time,now),[]);
 });
 test('notification content reflects real event price, type and candle closing time',()=>{
@@ -74,7 +75,7 @@ test('first cron run establishes its baseline without dispatching historical sig
    return {meta:{changes:1}};
   }};
  }};
- const fakeFeed={asOf:new Date(Date.UTC(2026,10,26,12,15)).toISOString(),
+ const fakeFeed={symbol:'XAUUSD',asOf:new Date(Date.UTC(2026,10,26,12,15)).toISOString(),
   bars:[{time:Date.UTC(2026,10,26,12,0),open:4000,high:4010,low:3995,close:4005}]};
  const result=await runAlertScan({DB:db},{waitUntil(){}},
   {now:Date.UTC(2026,10,26,12,16),feedProvider:async()=>fakeFeed});
