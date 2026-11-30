@@ -35,36 +35,47 @@ test('Live alert source uses 1000 spot candles without calling Yahoo',async()=>{
  const original=globalThis.fetch,urls=[];
  globalThis.fetch=async url=>{
   urls.push(String(url));
-  return Response.json({bars:sampleBars(1000).reverse()});
+  return Response.json({bars:sampleBars(192).reverse()});
  };
  try{
   const feed=await fetchGoldCandles(30,{recentOnly:true,requireSpot:true});
   assert.equal(feed.symbol,'XAUUSD');
   assert.match(feed.source,/biquote/);
-  assert.ok(feed.bars.length>=900);
+  assert.ok(feed.bars.length>=150);
   assert.equal(feed.bars.at(-1).time,Math.max(...feed.bars.map(b=>b.time)));
   assert.ok(urls.every(url=>url.includes('biquote.io/api/XAUUSD/ohlc')));
-  assert.ok(urls[0].includes('limit=1000'));
+  assert.ok(urls[0].includes('limit=192'));
  }finally{globalThis.fetch=original}
 });
-test('Historical spot chart pulls earlier candles in bounded windows',async()=>{
+test('Rolling 192-bar spot feed does not pretend to offer a month of history',async()=>{
  const original=globalThis.fetch,urls=[];
- const now=Date.now(),all=sampleBars(30*96,now);
- globalThis.fetch=async raw=>{
-  const url=new URL(raw);urls.push(url);
-  const from=url.searchParams.has('from')?Date.parse(url.searchParams.get('from')):-Infinity;
-  const to=url.searchParams.has('to')?Date.parse(url.searchParams.get('to')):Infinity;
-  const selected=all.filter(b=>{
-   const t=Date.parse(b.openTime);
-   return t>=from&&t<to;
-  });
-  return Response.json({bars:selected.slice(-1000).reverse()});
+ globalThis.fetch=async url=>{urls.push(String(url));return Response.json({bars:sampleBars(192)});};
+ try{
+  const feed=await fetchGoldCandles(60,{recentOnly:false,requireSpot:true});
+  assert.equal(feed.symbol,'XAUUSD');
+  assert.ok(feed.availableDays<5);
+  assert.equal(feed.limitedHistory,true);
+  assert.equal(urls.length,1,'provider is a rolling series; from/to cannot backfill it');
+ }finally{globalThis.fetch=original}
+});
+test('Longer historical chart preserves real futures history without mixing spot bars',async()=>{
+ const original=globalThis.fetch,urls=[];
+ const bars=sampleBars(30*96);
+ globalThis.fetch=async url=>{
+  urls.push(String(url));
+  if(String(url).includes('biquote.io'))return Response.json({bars:bars.slice(-192)});
+  const ts=bars.map(b=>Math.floor(Date.parse(b.openTime)/1000));
+  return Response.json({chart:{result:[{timestamp:ts,
+    indicators:{quote:[{
+     open:bars.map(b=>b.open),high:bars.map(b=>b.high),
+     low:bars.map(b=>b.low),close:bars.map(b=>b.close)
+    }]}}]}});
  };
  try{
   const feed=await fetchGoldCandles(30,{recentOnly:false,requireSpot:false});
-  assert.equal(feed.symbol,'XAUUSD');
-  assert.ok(feed.availableDays>28, 'actual spot history should cover at least 28 days');
-  assert.ok(urls.some(url=>url.searchParams.has('from')));
-  assert.ok(urls.every(url=>Number(url.searchParams.get('limit'))<=1000));
+  assert.equal(feed.symbol,'GC=F');
+  assert.ok(feed.availableDays>28);
+  assert.ok(urls.some(url=>url.includes('biquote.io')));
+  assert.ok(urls.some(url=>url.includes('finance.yahoo.com')));
  }finally{globalThis.fetch=original}
 });
