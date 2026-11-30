@@ -56,11 +56,31 @@ async function yahooFeed(host,days,now,{proxy=false}={}){
  const json=await getJson(url,proxy?8500:6500);
  return cleanFeed(yahooBars(json),'COMEX gold futures · Yahoo Finance','GC=F',days,now);
 }
-async function biquoteFeed(days,now){
- // This feed only retains the latest 192 M15 bars. Never describe that as
- // 30 days. As visitors return, merge real candles into D1 archive.
- const json=await getJson('https://biquote.io/api/XAUUSD/ohlc?interval=15m&limit=192',7000);
- return cleanFeed(biquoteBars(json),'Gold spot · biquote','XAUUSD',days,now);
+// biquote publishes spot XAUUSD candles aggregated from live ticks. Unlike the
+// old Yahoo-first path, the signal Worker can poll its most recent 1000 M15 bars
+// without relying on delayed futures quotes. The last, still-open candle is
+// always excluded by biquoteBars().
+async function biquoteFeed(days,now,{recentOnly=false}={}){
+ const endpoint='https://biquote.io/api/XAUUSD/ohlc';
+ const latest=biquoteBars(await getJson(endpoint+'?interval=15m&limit=1000',7000));
+ if(!latest.length)throw Error('Gold spot provider returned no closed candles');
+ let bars=latest;
+ // For historical web charts, request older spot candles in <=7-day windows.
+ // Each window contains fewer than the provider's documented 1000-bar limit.
+ // A partial backfill never replaces the recent live bars or invents history.
+ if(!recentOnly&&latest[0].time>now-(days-2)*DAY_MS){
+  const first=now-(days+1)*DAY_MS,until=latest[0].time,windows=[];
+  for(let start=first;start<until;start+=7*DAY_MS){
+   const query=new URLSearchParams({interval:'15m',limit:'1000',
+    from:new Date(start).toISOString(),to:new Date(Math.min(start+7*DAY_MS,until)).toISOString()});
+   windows.push(getJson(endpoint+'?'+query,8000).then(biquoteBars));
+  }
+  const results=await Promise.allSettled(windows);
+  for(const result of results)if(result.status==='fulfilled')bars=bars.concat(result.value);
+  if(results.some(result=>result.status==='rejected'))
+   console.warn('Some Gold spot history windows were unavailable; keeping genuine available candles');
+ }
+ return cleanFeed(bars,'Gold spot · biquote live candles','XAUUSD',days,now);
 }
 const cache=new Map(),inflight=new Map();
 async function enrichWithArchive(db,feed,days,now){
@@ -79,65 +99,56 @@ function keepGoldHistory(db,waitUntil,feed){
  // Without a request lifetime hook, await is handled by the caller instead.
  return job;
 }
-export async function fetchGoldCandles(days=30,{db=null,waitUntil=null}={}){
+// When requireSpot is set (the scheduled alert Worker), a failed spot
+// request must not silently switch to a delayed, different futures instrument.
+export async function fetchGoldCandles(days=30,{db=null,waitUntil=null,recentOnly=false,requireSpot=false}={}){
  if(![30,60].includes(days))throw Error('Invalid backtest period.');
- const now=Date.now(),previous=cache.get(days);
- if(previous&&now-previous.loaded<75000)return previous.result;
- if(inflight.has(days))return inflight.get(days);
+ const now=Date.now(),key=days+':'+recentOnly+':'+requireSpot,previous=cache.get(key);
+ if(previous&&now-previous.loaded<45000)return previous.result;
+ if(inflight.has(key))return inflight.get(key);
  const promise=(async()=>{
   let feed=null;
-  // Two Yahoo servers and an independent fetch proxy request the same actual
-  // GC=F 15m candles. The proxy recovers month-long history when Yahoo blocks
-  // Cloudflare's outbound addresses. Choose full coverage before short data.
-  const probes=[
-   yahooFeed('query1.finance.yahoo.com',days,now),
-   yahooFeed('query2.finance.yahoo.com',days,now),
-   yahooFeed('query1.finance.yahoo.com',days,now,{proxy:true})
-  ];
-  const qualified=probes.map(p=>p.then(value=>{
-   if(value.availableDays<days-4)throw Error('Gold feed has only '+value.availableDays+' days');
-   return value;
-  }));
-  try{feed=await Promise.any(qualified)}
-  catch{
-   const settled=await Promise.allSettled(probes);
-   const partial=settled.filter(r=>r.status==='fulfilled').map(r=>r.value);
-   partial.sort((a,b)=>b.availableDays-a.availableDays);
-   feed=partial[0]||null;
-  }
-  if(feed){
+  try{
+   feed=await biquoteFeed(days,now,{recentOnly});
    feed=await enrichWithArchive(db,feed,days,now);
-  }else{
-   // Prefer archived month-long bars over a 192-candle backup if still fresh.
-   try{
-    if(db){
+  }catch(error){
+   console.error('Spot Gold feed unavailable',String(error.message||error).slice(0,140));
+   if(requireSpot)throw new Error('Fresh XAUUSD spot candles unavailable; withholding live alerts');
+  }
+  if(!feed){
+   // Historical chart availability only: Futures quotes may arrive delayed.
+   // NEVER use this fallback for real-time VIP or free channel alerts.
+   const probes=[
+    yahooFeed('query1.finance.yahoo.com',days,now),
+    yahooFeed('query2.finance.yahoo.com',days,now),
+    yahooFeed('query1.finance.yahoo.com',days,now,{proxy:true})
+   ];
+   const results=await Promise.allSettled(probes);
+   const available=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+   available.sort((a,b)=>(b.availableDays>=days-4)-(a.availableDays>=days-4)||
+     b.availableDays-a.availableDays);
+   feed=available[0]||null;
+   if(feed)feed=await enrichWithArchive(db,feed,days,now);
+   if(!feed&&db){
+    try{
      const archived=await getArchivedGold(db,'GC=F',days);
      if(archived.length)feed={...cleanFeed(archived,
-      'COMEX gold futures · retained history','GC=F',days,now),stale:true};
-    }
-   }catch(error){console.error('Gold futures archive unavailable',error)}
-   if(!feed){
-    try{
-     feed=await biquoteFeed(days,now);
-     feed=await enrichWithArchive(db,feed,days,now);
-    }catch(error){
-     console.error('Gold short-term fallback unavailable',error);
-    }
+      'COMEX gold futures · retained delayed history','GC=F',days,now),stale:true};
+    }catch(error){console.error('Gold futures archive unavailable',error)}
    }
   }
   if(!feed){
    if(previous&&now-previous.loaded<15*60000)return {...previous.result,stale:true};
-   throw Error('No current Gold 15-minute market data is available.');
+   throw Error('No Gold 15-minute market data is available.');
   }
-  // Persist genuine confirmed 15m bars by instrument, never fabricate older
-  // candles and never mix COMEX futures with spot XAUUSD.
+  // Keep the two instruments separate in the D1 archive and on the website.
   const job=keepGoldHistory(db,waitUntil,feed);
   if(job&&typeof waitUntil!=='function')await job;
-  cache.set(days,{loaded:Date.now(),result:feed});
+  cache.set(key,{loaded:Date.now(),result:feed});
   return feed;
  })();
- inflight.set(days,promise);
- try{return await promise}finally{inflight.delete(days)}
+ inflight.set(key,promise);
+ try{return await promise}finally{inflight.delete(key)}
 }
 const brokerDate=ms=>new Date(ms+BROKER_OFFSET).toISOString().slice(0,10);
 const brokerHour=ms=>new Date(ms+BROKER_OFFSET).getUTCHours();
