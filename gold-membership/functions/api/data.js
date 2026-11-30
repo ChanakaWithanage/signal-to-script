@@ -17,8 +17,21 @@ export async function onRequestGet({request,env,waitUntil}){
   if(bars.length<56)return json({error:'Gold market history is temporarily unavailable.'},503);
   const model=runGoldBreakout(bars,{days:requestedDays});
   const performanceUsd=illustrativeGoldResults(model.stats);
+  // Keep the full, explicitly labelled historical chart separate from the
+  // fresh XAUUSD member signal model. Never splice futures and spot OHLC bars.
+  let live=null;
+  if(member){
+   try{
+    const spot=await fetchGoldCandles(30,{db:env.DB||null,
+     waitUntil:typeof waitUntil==='function'?waitUntil:null,recentOnly:true,requireSpot:true});
+    const spotModel=runGoldBreakout(spot.bars);
+    const age=Math.max(0,Math.round((Date.now()-Date.parse(spot.asOf))/60000));
+    live={source:spot.source,symbol:spot.symbol,lastClosedBar:spot.asOf,
+     upstreamAgeMinutes:age,available:!spot.stale&&age<=5,
+     current:spotModel.current,events:spotModel.events.slice(-25)};
+   }catch(error){console.warn('Gold member spot status unavailable',String(error.message||error).slice(0,110))}
+  }
   const upstreamAgeMinutes=Math.max(0,Math.round((Date.now()-Date.parse(feed.asOf))/60000));
-  const liveSpotAvailable=feed.symbol==='XAUUSD'&&!feed.stale&&upstreamAgeMinutes<=5;
   return json({
    ...model,
    trades:model.trades.map(t=>({...t,resultUsd:goldTradeUsd(t.r,performanceUsd?.riskUsd)})),
@@ -27,7 +40,8 @@ export async function onRequestGet({request,env,waitUntil}){
    market:{source:feed.source,symbol:feed.symbol,interval:'15m',
     lastClosedBar:new Date(bars.at(-1).time+BAR_MS).toISOString(),
     availableDays:(bars.at(-1).time-bars[0].time+BAR_MS)/86400000,
-    stale:!!feed.stale,upstreamAgeMinutes,liveSpotAvailable}
+    stale:!!feed.stale,upstreamAgeMinutes,liveSpotAvailable:!!live?.available},
+   live
   });
  }catch(error){console.error('Gold membership data unavailable',error);return json({error:'Market data is refreshing. Please retry shortly.'},503)}
 }
