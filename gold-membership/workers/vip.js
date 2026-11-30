@@ -84,7 +84,8 @@ export async function runVipChannel(env,feed,now=Date.now(),send=telegramVip){
  const started=await db.prepare("INSERT OR IGNORE INTO gold_vip_state(id,started_bar_ms,updated_ms) VALUES('vip',?,?)").bind(latest,now).run();
  if(started.meta?.changes===1)return {enabled:true,initialized:true,sent:0};
  const baseline=await db.prepare("SELECT started_bar_ms FROM gold_vip_state WHERE id='vip'").first();
- const events=eligibleEvents(runGoldBreakout(feed.bars).events,Number(baseline?.started_bar_ms)||latest,now);
+ // Never label an old candle from a delayed provider as a live VIP signal.
+ const events=eligibleEvents(runGoldBreakout(feed.bars).events,Number(baseline?.started_bar_ms)||latest,now,5*60000);
  let sent=0;
  for(const e of events){
   const claim=await db.prepare("INSERT OR IGNORE INTO gold_vip_posts(event_id,status,updated_ms) VALUES(?,'sending',?)").bind(e.id,now).run();

@@ -56,11 +56,13 @@ async function yahooFeed(host,days,now,{proxy=false}={}){
  const json=await getJson(url,proxy?8500:6500);
  return cleanFeed(yahooBars(json),'COMEX gold futures · Yahoo Finance','GC=F',days,now);
 }
+// biquote publishes rolling spot XAUUSD candles aggregated from live ticks.
+// Its M15 endpoint retains at most 192 bars (~2 trading days), not a full
+// 30-day archive. Older spot bars accumulate in our own D1 archive over time.
+// Never invent an extended history with ineffective from/to pagination.
 async function biquoteFeed(days,now){
- // This feed only retains the latest 192 M15 bars. Never describe that as
- // 30 days. As visitors return, merge real candles into D1 archive.
  const json=await getJson('https://biquote.io/api/XAUUSD/ohlc?interval=15m&limit=192',7000);
- return cleanFeed(biquoteBars(json),'Gold spot · biquote','XAUUSD',days,now);
+ return cleanFeed(biquoteBars(json),'Gold spot · biquote live candles','XAUUSD',days,now);
 }
 const cache=new Map(),inflight=new Map();
 async function enrichWithArchive(db,feed,days,now){
@@ -79,65 +81,63 @@ function keepGoldHistory(db,waitUntil,feed){
  // Without a request lifetime hook, await is handled by the caller instead.
  return job;
 }
-export async function fetchGoldCandles(days=30,{db=null,waitUntil=null}={}){
+// When requireSpot is set (the scheduled alert Worker), a failed spot
+// request must not silently switch to a delayed, different futures instrument.
+export async function fetchGoldCandles(days=30,{db=null,waitUntil=null,recentOnly=false,requireSpot=false}={}){
  if(![30,60].includes(days))throw Error('Invalid backtest period.');
- const now=Date.now(),previous=cache.get(days);
- if(previous&&now-previous.loaded<75000)return previous.result;
- if(inflight.has(days))return inflight.get(days);
+ const now=Date.now(),key=days+':'+recentOnly+':'+requireSpot,previous=cache.get(key);
+ if(previous&&now-previous.loaded<45000)return previous.result;
+ if(inflight.has(key))return inflight.get(key);
  const promise=(async()=>{
   let feed=null;
-  // Two Yahoo servers and an independent fetch proxy request the same actual
-  // GC=F 15m candles. The proxy recovers month-long history when Yahoo blocks
-  // Cloudflare's outbound addresses. Choose full coverage before short data.
-  const probes=[
-   yahooFeed('query1.finance.yahoo.com',days,now),
-   yahooFeed('query2.finance.yahoo.com',days,now),
-   yahooFeed('query1.finance.yahoo.com',days,now,{proxy:true})
-  ];
-  const qualified=probes.map(p=>p.then(value=>{
-   if(value.availableDays<days-4)throw Error('Gold feed has only '+value.availableDays+' days');
-   return value;
-  }));
-  try{feed=await Promise.any(qualified)}
-  catch{
-   const settled=await Promise.allSettled(probes);
-   const partial=settled.filter(r=>r.status==='fulfilled').map(r=>r.value);
-   partial.sort((a,b)=>b.availableDays-a.availableDays);
-   feed=partial[0]||null;
+  try{
+   const spot=await enrichWithArchive(db,await biquoteFeed(days,now),days,now);
+   if(recentOnly||requireSpot||spot.availableDays>=days-3){
+    feed=spot;
+   }else{
+    // Keep older 30/60-day historical charts while the spot archive builds.
+    // Do not mix COMEX futures bars into a spot series or trade on futures data.
+    const archived=keepGoldHistory(db,waitUntil,spot);
+    if(archived&&typeof waitUntil!=='function')await archived;
+   }
+  }catch(error){
+   console.error('Spot Gold feed unavailable',String(error.message||error).slice(0,140));
+   if(requireSpot)throw new Error('Fresh XAUUSD spot candles unavailable; withholding live alerts');
   }
-  if(feed){
-   feed=await enrichWithArchive(db,feed,days,now);
-  }else{
-   // Prefer archived month-long bars over a 192-candle backup if still fresh.
-   try{
-    if(db){
+  if(!feed){
+   // Historical chart availability only: Futures quotes may arrive delayed.
+   // NEVER use this fallback for real-time VIP or free channel alerts.
+   const probes=[
+    yahooFeed('query1.finance.yahoo.com',days,now),
+    yahooFeed('query2.finance.yahoo.com',days,now),
+    yahooFeed('query1.finance.yahoo.com',days,now,{proxy:true})
+   ];
+   const results=await Promise.allSettled(probes);
+   const available=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+   available.sort((a,b)=>(b.availableDays>=days-4)-(a.availableDays>=days-4)||
+     b.availableDays-a.availableDays);
+   feed=available[0]||null;
+   if(feed)feed=await enrichWithArchive(db,feed,days,now);
+   if(!feed&&db){
+    try{
      const archived=await getArchivedGold(db,'GC=F',days);
      if(archived.length)feed={...cleanFeed(archived,
-      'COMEX gold futures · retained history','GC=F',days,now),stale:true};
-    }
-   }catch(error){console.error('Gold futures archive unavailable',error)}
-   if(!feed){
-    try{
-     feed=await biquoteFeed(days,now);
-     feed=await enrichWithArchive(db,feed,days,now);
-    }catch(error){
-     console.error('Gold short-term fallback unavailable',error);
-    }
+      'COMEX gold futures · retained delayed history','GC=F',days,now),stale:true};
+    }catch(error){console.error('Gold futures archive unavailable',error)}
    }
   }
   if(!feed){
    if(previous&&now-previous.loaded<15*60000)return {...previous.result,stale:true};
-   throw Error('No current Gold 15-minute market data is available.');
+   throw Error('No Gold 15-minute market data is available.');
   }
-  // Persist genuine confirmed 15m bars by instrument, never fabricate older
-  // candles and never mix COMEX futures with spot XAUUSD.
+  // Keep the two instruments separate in the D1 archive and on the website.
   const job=keepGoldHistory(db,waitUntil,feed);
   if(job&&typeof waitUntil!=='function')await job;
-  cache.set(days,{loaded:Date.now(),result:feed});
+  cache.set(key,{loaded:Date.now(),result:feed});
   return feed;
  })();
- inflight.set(days,promise);
- try{return await promise}finally{inflight.delete(days)}
+ inflight.set(key,promise);
+ try{return await promise}finally{inflight.delete(key)}
 }
 const brokerDate=ms=>new Date(ms+BROKER_OFFSET).toISOString().slice(0,10);
 const brokerHour=ms=>new Date(ms+BROKER_OFFSET).getUTCHours();

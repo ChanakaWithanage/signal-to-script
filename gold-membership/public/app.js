@@ -318,16 +318,39 @@ function renderData(data){
  const previousEventId=state.lastEventId;
  state.data=data;
  updateAccess(data.access?.tier==='member',state.email,data.access?.expiresAt);
- setMetrics(data);setStatus(data);renderSignals(data);renderTrades(data);draw(data);
- const latest=data.current?.lastEvent;
- if(state.member&&previousEventId&&latest?.id&&latest.id!==previousEventId&&
-    Date.now()-latest.time<5*60000){
-  toast('REAL-TIME GOLD ALERT · '+eventName(latest)+' at '+currency(latest.price));
+ const realtime=state.member&&!!data.live?.available;
+ // Live spot signals are independent of the historical chart's GC=F candles.
+ // Never display an old futures event as a new live VIP signal.
+ const liveCurrent=realtime?data.live.current:null;
+ const statusCurrent=state.member?(liveCurrent||{status:'Waiting for fresh XAUUSD spot candles',
+   position:null,range:null,lastEvent:null}):data.current;
+ setMetrics(data);setStatus({...data,current:statusCurrent});
+ renderSignals(data);renderTrades(data);draw(data);
+ const latest=liveCurrent?.lastEvent||null;
+ if(realtime&&previousEventId&&latest?.id&&latest.id!==previousEventId&&
+    Date.now()-(latest.time+15*60000)<5*60000){
+  toast('LIVE GOLD SPOT ALERT · '+eventName(latest)+' at '+currency(latest.price));
  }
  state.lastEventId=latest?.id||null;
- $('feed-description').textContent=data.market.symbol+' · '+data.market.interval+' candles · '+(state.member?'Real-time member alerts':'30-minute delayed public view');
- $('chart-asof').textContent='Latest released candle closed '+when(Date.parse(data.market.lastClosedBar))+(data.market.stale?' · Feed may be stale':'');
- $('chart-source').textContent=data.market.source;
+ if(state.member){
+  const label=realtime?'MEMBER · LIVE SPOT SIGNALS':'VIP MEMBER · WAITING FOR FRESH SPOT DATA';
+  for(const id of ['hero-tier','results-delay'])$(id).textContent=label;
+  $('chart-delay-label').textContent=realtime?'LIVE XAUUSD SIGNALS':'SPOT FEED NOT CURRENT';
+  $('status-kicker').textContent=realtime?'LIVE SPOT STRATEGY STATUS':'VIP · WAITING FOR SPOT FEED';
+  if(!realtime){
+   $('hero-title').innerHTML='Your VIP dashboard. <em>Waiting for fresh Gold data.</em>';
+   $('hero-event-time').textContent='Live signals paused until fresh XAUUSD spot candles arrive';
+  }
+ }
+ $('feed-description').textContent=data.market.symbol+' · '+data.market.interval+' historical chart · '+
+  (state.member?(realtime?'Live XAUUSD spot signals in Strategy Status':'Live spot alerts paused until fresh data'):
+   '30-minute delayed public view');
+ $('chart-asof').textContent='Historical chart last candle: '+when(Date.parse(data.market.lastClosedBar))+
+  (data.live?' · Live XAUUSD spot candle: '+when(Date.parse(data.live.lastClosedBar))+
+   ' · '+data.live.upstreamAgeMinutes+' min old'+(realtime?'':' (not current)'):
+   data.market.stale?' · Historical feed may be stale':'');
+ $('chart-source').textContent=data.market.source+
+  (data.live?' · Live signal source: '+data.live.source:'');
  syncPeriodButtons();
 }
 async function loadData(){

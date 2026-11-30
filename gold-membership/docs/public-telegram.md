@@ -7,7 +7,7 @@ This runs on the existing gold-signal-room-alerts Worker and its existing DB bin
 1. In Telegram create a **public channel**, e.g. Gold Signal Room | Free Gold Updates. Choose an available public username. Copy the @username (not the bot username).
 2. Open channel settings → Administrators → Add administrator. Select your existing Gold alerts bot and grant **Post Messages**. If you have no bot, use @BotFather, /newbot, and add the new bot as administrator. Do not share the token publicly.
 3. On Cloudflare **Workers & Pages → gold-signal-room-alerts → Settings → Variables and Secrets**, set:
-   - PUBLIC_TELEGRAM_CHANNEL = @your_actual_channel_username
+   - PUBLIC_TELEGRAM_CHANNEL = @your_actual_channel_username (or the distinct -100... numeric free-channel ID)
    - PUBLIC_TELEGRAM_ENABLED = true
    - Existing TELEGRAM_BOT_TOKEN can be reused. Alternatively add a separate encrypted PUBLIC_TELEGRAM_BOT_TOKEN for the public channel.
 4. Deploy the updated existing Worker from the repository root:
@@ -34,7 +34,7 @@ Follow our rule-based 15-minute Gold breakout strategy. Here you can see the del
 Monthly $25 · Yearly $200
 No automatic billing. Choose a plan and request access.
 
-Start with 7 days:
+Start with 30 days:
 https://gold.signaltoscript.com/?plan=monthly&utm_source=telegram&utm_medium=channel&utm_campaign=gold_room&utm_content=welcome#pricing
 
 See results and all plans:
@@ -51,11 +51,11 @@ https://gold.signaltoscript.com/pricing.html?utm_source=telegram&utm_medium=chan
 - First activation records a baseline rather than flooding the channel with old signals. No automated private DMs, scraping or unsolicited messages.
 - No extra membership prompt step for users clicking the $25 button: after checking login status the selected monthly request dialog opens immediately.
 
-The messages use the actual feed instrument, UTC confirmation time, and modeled figures on $100,000 with fixed 1% risk, $0.30 spread and no compounding. They do not claim actual account profits. If history is unavailable or a session is incomplete, the applicable reports are skipped. The schedule follows the strategy's UTC+3 session, not the user's phone timezone.
+The alerts Worker now uses the spot XAUUSD 15-minute candle feed from biquote, never delayed Yahoo futures for live alerts. The messages use the actual feed instrument, UTC confirmation time, and modeled figures on $100,000 with fixed 1% risk, $0.30 spread and no compounding. They do not claim actual account profits. If history is unavailable or a session is incomplete, the applicable reports are skipped. The schedule follows the strategy's UTC+3 session, not the user's phone timezone.
 
 ## Verify
 
-Cloudflare Worker logs will show Public Telegram posts sent when a post is delivered.
+Cloudflare Worker logs will show Public Telegram posts sent when a post is delivered, or Public Telegram enabled but channel username/ID or bot token is missing/invalid when setup is incomplete. The bot must be a channel administrator with Post Messages permission.
 D1 console:
 
     SELECT channel, post_id, status, datetime(updated_ms/1000,'unixepoch') AS updated_utc

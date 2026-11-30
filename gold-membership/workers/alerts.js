@@ -8,6 +8,8 @@ const ID='gold-15m';
 const RETRY_AFTER_MS=2*60000;
 const STALE_CLAIM_MS=5*60000;
 const MAX_ATTEMPTS=3;
+// A confirmed candle more than five minutes old is not a live signal.
+const LIVE_EVENT_MAX_AGE_MS=5*60000;
 
 // D1 atomically decides which invocation gets the right to deliver a message.
 // "sent" messages never get re-claimed, including overlapping cron invocations.
@@ -43,10 +45,14 @@ export async function runAlertScan(env,ctx,{now=Date.now(),feedProvider=fetchGol
  const db=env.DB;
  await ensureSchema(db);
  await ensureAlertsSchema(db);
- const feed=await feedProvider(30,{db,waitUntil:ctx?.waitUntil?.bind(ctx)});
+ const feed=await feedProvider(30,{db,waitUntil:ctx?.waitUntil?.bind(ctx),recentOnly:true,requireSpot:true});
  const asOf=Date.parse(feed.asOf);
  const latestBarOpen=asOf-BAR_MS;
  if(!Number.isFinite(latestBarOpen)||!feed.bars?.length)throw Error('Gold feed has no confirmed candles');
+ if(feed.symbol!=='XAUUSD')throw Error('Live signal feed must be XAUUSD; delayed futures are not permitted');
+ const feedLagMinutes=Math.round((now-asOf)/60000);
+ console.log('Gold spot alert feed',JSON.stringify({source:feed.source,closedBarAt:feed.asOf,lagMinutes:feedLagMinutes}));
+ if(feedLagMinutes>5)console.warn('Gold spot source is late; historical signals will not be sent as VIP live alerts');
  if(vipReady(env)){
   const vip=runVipChannel(env,feed,now).then(r=>{if(r.sent)console.log('VIP channel alerts sent',r.sent)})
    .catch(error=>console.error('VIP channel scan failed',String(error.message).slice(0,130)));
@@ -56,6 +62,8 @@ export async function runAlertScan(env,ctx,{now=Date.now(),feedProvider=fetchGol
 
  // Public marketing is independent of private delivery and runs even when
  // there are no new member events. Reuse the same fetched market data.
+ if(env.PUBLIC_TELEGRAM_ENABLED==='true'&&!publicChannelConfig(env))
+  console.error('Public Telegram enabled but channel username/ID or bot token is missing/invalid');
  if(publicChannelConfig(env)){
   const task=runPublicChannel(env,feed,now)
    .then(r=>{if(r.sent)console.log('Public Telegram posts sent',r.sent)})
@@ -74,7 +82,7 @@ export async function runAlertScan(env,ctx,{now=Date.now(),feedProvider=fetchGol
   "SELECT started_bar_ms FROM gold_alert_state WHERE id=?"
  ).bind(ID).first();
  const model=runGoldBreakout(feed.bars);
- const events=eligibleEvents(model.events,Number(state?.started_bar_ms)||latestBarOpen,now);
+ const events=eligibleEvents(model.events,Number(state?.started_bar_ms)||latestBarOpen,now,LIVE_EVENT_MAX_AGE_MS);
  if(!events.length){
   await db.prepare("UPDATE gold_alert_state SET updated_ms=? WHERE id=?").bind(now,ID).run();
   return {initialized:false,events:0,sent:0};

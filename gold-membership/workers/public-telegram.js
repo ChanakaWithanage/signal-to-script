@@ -25,8 +25,12 @@ const post=(id,kind,text,due)=>({id,kind,text,due,reply_markup:buttons(kind)});
 export function publicChannelConfig(env){
  const chat=String(env.PUBLIC_TELEGRAM_CHANNEL||'').trim();
  const token=String(env.PUBLIC_TELEGRAM_BOT_TOKEN||env.TELEGRAM_BOT_TOKEN||'').trim();
- // Deliberately accept only named public channels, not individual chat IDs.
- if(env.PUBLIC_TELEGRAM_ENABLED!=='true'||!/^@[A-Za-z][A-Za-z0-9_]{4,31}$/.test(chat)||!token)return null;
+ // Public @username is preferred for marketing. Allow a numeric channel ID
+ // for channels without a username, but never target the private VIP ID.
+ const validName=/^@[A-Za-z][A-Za-z0-9_]{4,31}$/.test(chat);
+ const validId=/^-100[0-9]{8,17}$/.test(chat);
+ if(env.PUBLIC_TELEGRAM_ENABLED!=='true'||!(validName||validId)||!token||
+    chat===String(env.VIP_TELEGRAM_CHANNEL||'').trim())return null;
  return {chat,token};
 }
 export function buildPublicPosts(feed,now,started){
@@ -113,9 +117,9 @@ export async function runPublicChannel(env,feed,now=Date.now(),sender=sendTelegr
    await sender(config,{text:p.text,reply_markup:p.reply_markup});
    await db.prepare("UPDATE gold_public_channel_posts SET status='sent',updated_ms=? WHERE channel=? AND post_id=?").bind(Date.now(),config.chat,p.id).run();
    sent++;
-  }catch{
+  }catch(error){
    await db.prepare("UPDATE gold_public_channel_posts SET status='failed',updated_ms=? WHERE channel=? AND post_id=?").bind(Date.now(),config.chat,p.id).run();
-   console.error('Public Telegram post failed',p.id);
+   console.error('Public Telegram post failed',p.id,String(error.message||error).slice(0,100));
   }
  }
  return {enabled:true,sent};
