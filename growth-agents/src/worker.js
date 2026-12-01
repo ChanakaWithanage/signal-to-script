@@ -5,7 +5,7 @@ import { AGENTS, TARGETS, role } from "./personas.js";
 import { runSiteAudit, summarizeFunnel, summarizeLogs, contentOpportunities } from "./checks.js";
 import { cloudflareWorkerMetrics } from "./cloudflare.js";
 
-const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
+const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
 const AGENT_SEQUENCE = Object.keys(AGENTS);
 const REVIEW_INTERVAL_DAYS = 1;
 
