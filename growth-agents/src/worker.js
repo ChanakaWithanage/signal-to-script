@@ -3,6 +3,7 @@ import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 import { AGENTS, TARGETS, role } from "./personas.js";
 import { runSiteAudit, summarizeFunnel, summarizeLogs, contentOpportunities } from "./checks.js";
+import { cloudflareWorkerMetrics } from "./cloudflare.js";
 
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
 const AGENT_SEQUENCE = ["entrepreneur", "seo", "logs", "market", "developer", "qa", "content", "trust"];
@@ -29,10 +30,14 @@ async function evaluateAgent(env, agentId, context) {
 async function weeklyReview(env) {
   const audit = await runSiteAudit();
   const research = contentOpportunities();
+  let cfWorkerMetrics;
+  try { cfWorkerMetrics = await cloudflareWorkerMetrics(env); }
+  catch (error) { cfWorkerMetrics = { configured: true, error: String(error?.message || error).slice(0, 160) }; }
   const context = {
     audit: { checkedAt: audit.checkedAt, issues: audit.issues.slice(0, 25) },
     proposedTopics: research,
-    analytics: "NOT CONNECTED: GA4/Search Console metrics and Cloudflare private logs are unavailable.",
+    cloudflareSample: cfWorkerMetrics,
+    analytics: "GA4/Search Console conversion data and full Cloudflare private logs are NOT CONNECTED.",
     constraints: "Recommendations only; no automatic publication, production deployment, trades, payments, or social posting."
   };
   const briefs = [];
@@ -121,6 +126,14 @@ function createServer(env) {
       activeCustomers: z.number().nonnegative().default(0)
     })
   }, async (metrics) => result(summarizeFunnel(metrics)));
+
+  server.registerTool("cloudflare_worker_metrics", {
+    description: "Query a small sampled window of Cloudflare Worker errors using a read-only GraphQL token if configured. NOT exhaustive log access.",
+    inputSchema: z.object({
+      workerName: z.string().max(120).default("gold-signal-room-alerts"),
+      hours: z.number().int().min(1).max(24).default(24)
+    })
+  }, async ({ workerName, hours }) => result(await cloudflareWorkerMetrics(env, workerName, hours)));
 
   server.registerTool("content_opportunities", {
     description: "Get testable content hypotheses for Pine Script, backtesting, gold signals and Telegram.",
