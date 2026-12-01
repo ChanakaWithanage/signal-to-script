@@ -7,21 +7,21 @@ import xml.etree.ElementTree as ET
 public = Path(__file__).resolve().parents[1] / "public"
 domain = "https://signaltoscript.com"
 pages = {
-    "articles/sp500-opening-range-breakout-15m.html": "/articles/sp500-opening-range-breakout-15m.html",
-    "articles/gold-breakout-session-study.html": "/articles/gold-breakout-session-study.html",
-    "articles/portfolio-trend-dashboard.html": "/articles/portfolio-trend-dashboard.html",
+    "articles/sp500-opening-range-breakout-15m.html": "/articles/sp500-opening-range-breakout-15m",
+    "articles/gold-breakout-session-study.html": "/articles/gold-breakout-session-study",
+    "articles/portfolio-trend-dashboard.html": "/articles/portfolio-trend-dashboard",
     "index.html": "/",
-    "articles/no-wick-ema-retest-strategy.html": "/articles/no-wick-ema-retest-strategy.html",
-    "articles/free-pine-script-backtester-tradingview-alternative.html": "/articles/free-pine-script-backtester-tradingview-alternative.html",
-    "articles/gold-breakout-15m-strategy.html": "/articles/gold-breakout-15m-strategy.html",
-    "articles/supertrend-dema-reversal-strategy.html": "/articles/supertrend-dema-reversal-strategy.html",
-    "articles/1r-bear-breakout-achievements.html": "/articles/1r-bear-breakout-achievements.html",
-    "articles/pinbar-3-line-strike-combo-alerts.html": "/articles/pinbar-3-line-strike-combo-alerts.html",
-    "articles/automate-tradingview-strategies-chrome-extension.html": "/articles/automate-tradingview-strategies-chrome-extension.html",
-    "join.html": "/join.html",
-    "privacy.html": "/privacy.html",
-    "terms.html": "/terms.html",
-    "refunds.html": "/refunds.html"
+    "articles/no-wick-ema-retest-strategy.html": "/articles/no-wick-ema-retest-strategy",
+    "articles/free-pine-script-backtester-tradingview-alternative.html": "/articles/free-pine-script-backtester-tradingview-alternative",
+    "articles/gold-breakout-15m-strategy.html": "/articles/gold-breakout-15m-strategy",
+    "articles/supertrend-dema-reversal-strategy.html": "/articles/supertrend-dema-reversal-strategy",
+    "articles/1r-bear-breakout-achievements.html": "/articles/1r-bear-breakout-achievements",
+    "articles/pinbar-3-line-strike-combo-alerts.html": "/articles/pinbar-3-line-strike-combo-alerts",
+    "articles/automate-tradingview-strategies-chrome-extension.html": "/articles/automate-tradingview-strategies-chrome-extension",
+    "join.html": "/join",
+    "privacy.html": "/privacy",
+    "terms.html": "/terms",
+    "refunds.html": "/refunds"
 }
 for filename, path in pages.items():
     html = (public / filename).read_text(encoding="utf-8")
