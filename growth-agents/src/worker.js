@@ -4,10 +4,10 @@ import { z } from "zod";
 import { AGENTS, TARGETS, role } from "./personas.js";
 import { runSiteAudit, summarizeFunnel, summarizeLogs, contentOpportunities } from "./checks.js";
 import { cloudflareWorkerMetrics } from "./cloudflare.js";
-import { isReviewDay, REVIEW_INTERVAL_DAYS } from "./cadence.js";
 
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
 const AGENT_SEQUENCE = Object.keys(AGENTS);
+const REVIEW_INTERVAL_DAYS = 1;
 
 function result(data) {
   return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
@@ -187,8 +187,7 @@ export default {
     return createMcpHandler(() => createServer(env))(request, env, ctx);
   },
 
-  async scheduled(event, env, ctx) {
-    if (!isReviewDay(event.scheduledTime)) return;
+  async scheduled(_event, env, ctx) {
     ctx.waitUntil((async () => {
       try {
         const review = await growthReview(env);

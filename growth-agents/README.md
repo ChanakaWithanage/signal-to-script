@@ -12,7 +12,7 @@ The Cloudflare Worker provides an authenticated MCP server for nine roles. The E
 
 Set the `Authorization: Bearer <MCP_SHARED_SECRET>` header for `/review` and `/mcp`.
 
-The Cloudflare Cron Trigger checks at 08:00 UTC daily and performs a review every third UTC day, anchored on December 1, 2026. The separate ChatGPT implementation task runs on the same three-day cycle at 13:30 in Asia/Colombo. A Worker review can use up to nine Workers AI inferences. Cron logs record availability findings and specialist status. The optional public GitHub issue contains deterministic public-site observations.
+The Cloudflare Cron Trigger runs specialist reviews daily at 08:00 UTC. The separate ChatGPT implementation task reviews and ships qualifying changes daily at 13:30 in Asia/Colombo. A Worker review can use up to nine Workers AI inferences. Cron logs record availability findings and specialist status. The optional public GitHub issue contains deterministic public-site observations.
 
 ## Local validation
 
