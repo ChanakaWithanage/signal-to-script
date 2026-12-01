@@ -1,83 +1,38 @@
-# SignalToScript Growth Agents (Cloudflare MCP)
+# SignalToScript Growth Agents
 
-This is a **separate** Cloudflare Worker. It does not replace either production Pages project, any Gold alert Worker, or the membership/payment backend.
+The Cloudflare Worker provides an authenticated MCP server for nine roles. The Entrepreneur, SEO Expert, Log Analyst, Market Analyst, Developer, QA Specialist, Content Strategist, Trust Reviewer and Tech Lead support the targets of 100,000 monthly visitors and 1,000 active paying customers.
 
-## What is implemented
+[Operating cycle](OPERATING-CYCLE.md) describes the scheduled implementation run, QA evidence, the Tech Lead's merge decision and verification of Cloudflare Pages releases. The Worker provides evidence and recommendations. The scheduled implementation run uses GitHub to open and merge qualifying PRs. The linked Pages projects deploy the website changes from `main`.
 
-- Authenticated Streamable HTTP MCP at `/mcp` using Cloudflare Agents SDK (MCP SDK v2).
-- Eight specialist instructions: Entrepreneur, SEO, Log Analyst, Market Analyst, Developer, QA, Content, Trust.
-- MCP tools: `growth_targets`, `site_audit`, `agent_brief`, `ask_specialist`, `analyze_logs`, `analyze_funnel`, `content_opportunities`, `cloudflare_worker_metrics` and `weekly_growth_review`.
-- Read-only HTTP SEO/health audits of the **main** site and **Gold** subdomain, including canonicals, title, description, H1, robots and sitemaps.
-- Weekly Monday 08:00 UTC scheduled specialist review using the Workers AI binding, with optional GitHub issue delivery.
-- Guardrails: recommendations and reports only. **No automatic code merge, production deploy, trading execution, messaging, customer database access or payment changes.**
+## Worker endpoints
 
-The log-analysis tool analyzes **sanitized events passed to it**. An optional read-only Cloudflare GraphQL integration retrieves **sampled Worker invocation metrics**, not full private logs; workersInvocationsAdaptive has a 100-row query limit in this implementation and must not be used as a complete traffic or error count. The market-analysis tool returns **hypotheses**, not verified search volume or real-time market research. To assess actual acquisition and conversions, connect Search Console/GA4 and payment metrics (aggregated only) in a later iteration.
+- `GET /health` returns basic service health.
+- `POST /review` runs a specialist review. The MCP tool `growth_review` provides the same review and `weekly_growth_review` remains a compatibility alias.
+- `/mcp` provides Streamable HTTP tools for targets, public site audits, individual specialist briefs, funnel calculations, sanitized log summaries, sampled Cloudflare Worker metrics and content hypotheses.
 
-## Local setup
+Set the `Authorization: Bearer <MCP_SHARED_SECRET>` header for `/review` and `/mcp`.
 
-From the repository root:
+The Cloudflare Cron Trigger checks at 08:00 UTC daily and performs a review every third UTC day, anchored on December 1, 2026. The separate ChatGPT implementation task runs on the same three-day cycle at 13:30 in Asia/Colombo. A Worker review can use up to nine Workers AI inferences. Cron logs record availability findings and specialist status. The optional public GitHub issue contains deterministic public-site observations.
 
-```bash
+## Local validation
+
+```sh
 cd growth-agents
-npm install
+npm ci
 npm test
+npx wrangler deploy --dry-run
 npx wrangler dev
 ```
 
-Set a local secret in `growth-agents/.dev.vars` (file is ignored; do not commit):
+Set `MCP_SHARED_SECRET` in a local ignored `.dev.vars` file using a dedicated random secret. For example, generate one with `openssl rand -hex 32`.
 
-```dotenv
-MCP_SHARED_SECRET=REPLACE_WITH_A_LONG_RANDOM_SECRET
-```
+## Worker deployment
 
-Test `http://localhost:8787/health` and connect an MCP client to `http://localhost:8787/mcp` with an Authorization header: `Bearer <MCP_SHARED_SECRET>`.
+Connect the existing GitHub repo to a standalone Cloudflare Worker named `signaltoscript-growth-agents`. For Workers Builds, use `main` as the production branch, `growth-agents` as the root and `npx wrangler deploy` as the deploy command. Wrangler can also deploy the Worker from that directory with `npm ci && npx wrangler deploy`. Set `MCP_SHARED_SECRET` as an encrypted Worker runtime secret. Verify a successful health check, HTTP 401 without authentication, and an authenticated MCP initialization before configuring a private client.
 
-## Cloudflare deploy (separate Worker)
+Optional Worker configuration:
 
-1. Verify Cloudflare Workers and Workers AI are enabled on your account. AI usage consumes daily free allocation; check current Cloudflare pricing and keep usage budgets.
-2. From `growth-agents/`, run `npm install && npm test`.
-3. Run `npx wrangler secret put MCP_SHARED_SECRET`. Generate at least 32 random bytes for this dedicated secret.
-4. Run `npx wrangler deploy` and verify `https://signaltoscript-growth-agents.<account>.workers.dev/health`.
-5. Configure a **private** MCP client with `https://signaltoscript-growth-agents.<account>.workers.dev/mcp` and the Bearer secret. Do not publish the secret or add the endpoint to the customer-facing site.
-6. To deliver weekly reports as GitHub issues, create a fine-grained repository token scoped to this repository with **Issues: read/write** only, and run `npx wrangler secret put GITHUB_TOKEN`. The Worker never needs code-write or deployment permissions.
-7. For sampled Cloudflare Worker health metrics, configure `CLOUDFLARE_ACCOUNT_ID` (nonsecret var), `CLOUDFLARE_WORKER_NAMES` (comma-separated allowed Worker names), and a **read-only Analytics token** using `npx wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN`. Do not use an unrestricted Cloudflare API key.
-8. Deploy again if you change the Wrangler configuration. The cron runs on **Mondays 08:00 UTC**.
+- `GITHUB_TOKEN` with Issues read/write for this repository enables one public site audit issue per review date.
+- `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_WORKER_NAMES` and the read-only secret `CLOUDFLARE_ANALYTICS_TOKEN` enable sampled Workers invocation metrics. Sampling and a 100-row query limit apply.
 
-If the GitHub token is not configured, scheduled review status is recorded to Workers Logs and no issue is created. The public `/health` endpoint deliberately reveals no secret metrics. All other endpoints are bearer-protected. Cron triggers run without HTTP bearer authentication but do not expose any public write endpoint.
-
-## Important production precautions
-
-- `MCP_SHARED_SECRET` must **never** be committed or reused with a production service. Rotate it if shared inadvertently.
-- Keep the automated GitHub issue content limited to public observations and aggregated statistics; never send full customer emails, Telegram tokens, raw payment webhooks or DB records to the AI model.
-- The `/review` endpoint and `weekly_growth_review` tool can generate eight Workers AI completions per invocation. Restrict access, watch quotas and costs, and avoid repeated manual runs.
-- Workers Free has very low CPU budgets for cron work. Inference and fetching mainly spend wall time, but heavy scheduled jobs may still need to migrate to Cloudflare Workflows or a paid plan. This is a foundation, not a guarantee of uninterrupted execution at scale.
-- The source of truth for customer or revenue metrics is your actual membership database and payment reconciliation, not public chart labels or claimed backtest returns.
-- Review all trading performance claims with the underlying historical/live data, cost and drawdown methodology; do not automate financial recommendations or mass social posting.
-- GitHub-hosted code is public in the existing repository. Never put config secrets or private account analytics into it.
-
-## Operating rhythm
-
-| Cadence | Owner | Output |
-| --- | --- | --- |
-| Daily | QA / Log | Inspect site checks, errors, Gold alert timing and conversion breakdowns |
-| Weekly (automated) | Entrepreneur + all specialists | One review with evidence, priority and KPI; optional GitHub issue |
-| 2x weekly | Content + SEO | Review 1–2 original articles, internal links and free channel CTA; only publish after editorial verification |
-| Weekly | Developer | Address highest-impact reviewed tickets in PRs, run tests and confirm rollback |
-| Monthly | Entrepreneur | Compare organic sessions, signup conversion, paid conversion, active customers, churn and revenue to actual baseline |
-
-## First analytics integrations to add
-
-1. Google Search Console: clicks, impressions, search terms, pages indexed, average search position.
-2. GA4 or first-party privacy-conscious web analytics: landing page, referral source, site-to-Gold click, Telegram click, join intent.
-3. D1 aggregate counts: new trial users, request-to-payment success, active paying accounts, renewal, cancellations.
-4. Cloudflare Worker metrics are available as a sampled read-only GraphQL adapter when configured; add detailed read-only Observability for exceptions and capture Gold alert delivery timestamps separately.
-5. Verified content research: actual TradingView documentation and real Pine charts, dated community questions and comparable competitor feature pages.
-
-## Current repo-specific review findings
-
-- The main publication already has canonical checks and a sitemap.
-- The Gold website was missing its own robots/sitemap and canonical/social metadata; this branch adds them.
-- On **December 1, 2026**, the site still contains Black Friday promotions after the November 27 event; validate whether the promotion is still active, then review its label, end date and displayed comparison prices **without automatically changing the offer**.
-- QA must separately test both public and VIP Telegram delivery, including the current 30-minute delay logic. A public site HTTP audit cannot prove alert freshness.
-
-Business target: **100,000 monthly visitors / 1,000 paying customers**. These are milestones, not current measured performance.
+Search Console, analytics and aggregate membership/payment metrics establish the actual growth baseline. Public route checks alone cannot confirm trading-alert delivery or private customer flows.

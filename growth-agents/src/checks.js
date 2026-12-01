@@ -2,9 +2,9 @@ import { TARGETS } from "./personas.js";
 
 const CHECKS = [
   { key: "home", url: "https://signaltoscript.com/", html: true },
-  { key: "gold_article", url: "https://signaltoscript.com/articles/gold-breakout-15m-strategy.html", html: true },
+  { key: "gold_article", url: "https://signaltoscript.com/articles/gold-breakout-15m-strategy", html: true },
   { key: "gold_home", url: "https://gold.signaltoscript.com/", html: true },
-  { key: "gold_pricing", url: "https://gold.signaltoscript.com/pricing.html", html: true },
+  { key: "gold_pricing", url: "https://gold.signaltoscript.com/pricing", html: true },
   { key: "robots", url: "https://signaltoscript.com/robots.txt" },
   { key: "sitemap", url: "https://signaltoscript.com/sitemap.xml" },
   { key: "gold_robots", url: "https://gold.signaltoscript.com/robots.txt" },
@@ -57,7 +57,13 @@ async function fetchCheck(check, fetcher, now) {
       signal: AbortSignal.timeout(8500)
     });
     const body = (await response.text()).slice(0, 150000);
-    return inspectResponse(check.key, check.url, response.status, body, Boolean(check.html), now);
+    const finalUrl = response.url || check.url;
+    const result = inspectResponse(check.key, finalUrl, response.status, body, Boolean(check.html), now);
+    if (finalUrl !== check.url) {
+      result.requestedUrl = check.url;
+      result.issues.push("Audit URL redirects to " + finalUrl);
+    }
+    return result;
   } catch (error) {
     return { key: check.key, url: check.url, status: 0, issues: ["Network check failed: " + String(error?.name || "error")] };
   }

@@ -4,7 +4,8 @@ import { AGENTS, TARGETS, role } from "../src/personas.js";
 import { htmlSignals, inspectResponse, runSiteAudit, summarizeFunnel, summarizeLogs, contentOpportunities } from "../src/checks.js";
 
 test("specialists are distinct and growth targets are explicit", () => {
-  assert.equal(Object.keys(AGENTS).length, 8);
+  assert.equal(Object.keys(AGENTS).length, 9);
+  assert.equal(role("tech_lead").name, "Tech Lead");
   assert.equal(TARGETS.monthlyVisitors, 100000);
   assert.equal(TARGETS.payingCustomers, 1000);
   assert.throws(() => role("unlisted"));

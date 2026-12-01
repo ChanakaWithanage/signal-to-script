@@ -4,9 +4,10 @@ import { z } from "zod";
 import { AGENTS, TARGETS, role } from "./personas.js";
 import { runSiteAudit, summarizeFunnel, summarizeLogs, contentOpportunities } from "./checks.js";
 import { cloudflareWorkerMetrics } from "./cloudflare.js";
+import { isReviewDay, REVIEW_INTERVAL_DAYS } from "./cadence.js";
 
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
-const AGENT_SEQUENCE = ["entrepreneur", "seo", "logs", "market", "developer", "qa", "content", "trust"];
+const AGENT_SEQUENCE = Object.keys(AGENTS);
 
 function result(data) {
   return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
@@ -27,7 +28,7 @@ async function evaluateAgent(env, agentId, context) {
   }
 }
 
-async function weeklyReview(env) {
+async function growthReview(env) {
   const audit = await runSiteAudit();
   const research = contentOpportunities();
   let cfWorkerMetrics;
@@ -38,11 +39,18 @@ async function weeklyReview(env) {
     proposedTopics: research,
     cloudflareSample: cfWorkerMetrics,
     analytics: "GA4/Search Console conversion data and full Cloudflare private logs are NOT CONNECTED.",
-    constraints: "Recommendations only; no automatic publication, production deployment, trades, payments, or social posting."
+    constraints: "This Worker provides evidence and recommendations. The scheduled GitHub release runner handles eligible website changes."
   };
   const briefs = [];
-  for (const agentId of AGENT_SEQUENCE) briefs.push(await evaluateAgent(env, agentId, context));
-  return { createdAt: new Date().toISOString(), target: TARGETS, audit, briefs };
+  for (const agentId of AGENT_SEQUENCE) {
+    const evidence = agentId === "tech_lead"
+      ? { ...context, specialistReviews: briefs.map(({ role, status, recommendations }) => ({
+        role, status, recommendations: recommendations?.slice(0, 500)
+      })), releaseEvidence: "No candidate diff, QA check runs or preview were supplied to this Worker." }
+      : context;
+    briefs.push(await evaluateAgent(env, agentId, evidence));
+  }
+  return { createdAt: new Date().toISOString(), cadenceDays: REVIEW_INTERVAL_DAYS, target: TARGETS, audit, briefs };
 }
 
 async function githubIssue(env, review) {
@@ -65,13 +73,11 @@ async function githubIssue(env, review) {
   const lines = [
     "# Automated Growth Review — " + date,
     "",
-    "Generated observations and AI suggestions are **not verified actions**. Review before implementation or publication.",
+    "This issue contains public availability and SEO observations. The private cycle report covers specialist recommendations.",
     "",
     "## Public site findings",
     ...review.audit.issues.slice(0, 25).map((row) => "- " + row.page + ": " + row.issue),
     "",
-    "## Specialist briefs",
-    ...review.briefs.flatMap((b) => ["### " + (b.name || b.role), "", b.recommendations || b.reason || b.note || "Not available.", ""]),
     "## Follow-up data required",
     "- Google Search Console clicks, impressions, indexed pages and search terms",
     "- GA4 visits, signups, paid orders, active member and churn counts",
@@ -91,6 +97,7 @@ function createServer(env) {
   }, async () => result({
     targets: TARGETS,
     agents: Object.entries(AGENTS).map(([id, agent]) => ({ id, name: agent.name, mission: agent.mission })),
+    reviewCadenceDays: REVIEW_INTERVAL_DAYS,
     note: "Goals are aspirational, not actual visitor/customer counts."
   }));
 
@@ -139,9 +146,11 @@ function createServer(env) {
     description: "Get testable content hypotheses for Pine Script, backtesting, gold signals and Telegram.",
   }, async () => result(contentOpportunities()));
 
-  server.registerTool("weekly_growth_review", {
-    description: "Run the eight specialist reviews against live public SEO signals. May use Workers AI inference; read-only.",
-  }, async () => result(await weeklyReview(env)));
+  for (const toolName of ["growth_review", "weekly_growth_review"]) {
+    server.registerTool(toolName, {
+      description: "Run nine specialist reviews against live public SEO signals. May use Workers AI inference; read-only."
+    }, async () => result(await growthReview(env)));
+  }
 
   return server;
 }
@@ -173,17 +182,18 @@ export default {
     }
     if (url.pathname === "/review") {
       if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-      return Response.json(await weeklyReview(env), { headers: { "Cache-Control": "no-store" } });
+      return Response.json(await growthReview(env), { headers: { "Cache-Control": "no-store" } });
     }
     return createMcpHandler(() => createServer(env))(request, env, ctx);
   },
 
   async scheduled(event, env, ctx) {
+    if (!isReviewDay(event.scheduledTime)) return;
     ctx.waitUntil((async () => {
       try {
-        const review = await weeklyReview(env);
+        const review = await growthReview(env);
         const status = await githubIssue(env, review);
-        console.log(JSON.stringify({ event: "growth-review", date: review.createdAt, issues: review.audit.issues.length, github: status }));
+        console.log(JSON.stringify({ event: "growth-review", date: review.createdAt, issues: review.audit.issues.length, specialists: review.briefs.map(({ role, status }) => ({ role, status })), github: status }));
       } catch (error) {
         console.error("Growth review failed:", String(error?.message || error).slice(0, 300));
       }

@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install MCP server dependencies
-        run: npm install --prefix growth-agents --no-audit --no-fund
+        run: npm ci --prefix growth-agents --no-audit --no-fund
       - name: Test specialist audits
         run: npm --prefix growth-agents test
       - name: Test Gold SEO pages

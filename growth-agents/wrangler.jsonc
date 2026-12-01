@@ -6,6 +6,6 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "ai": { "binding": "AI" },
-  "triggers": { "crons": ["0 8 * * 1"] },
+  "triggers": { "crons": ["0 8 * * *"] },
   "observability": { "enabled": true }
 }
