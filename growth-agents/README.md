@@ -6,7 +6,7 @@ This is a **separate** Cloudflare Worker. It does not replace either production 
 
 - Authenticated Streamable HTTP MCP at `/mcp` using Cloudflare Agents SDK (MCP SDK v2).
 - Eight specialist instructions: Entrepreneur, SEO, Log Analyst, Market Analyst, Developer, QA, Content, Trust.
-- MCP tools: `growth_targets`, `site_audit`, `agent_brief`, `ask_specialist`, `analyze_logs`, `analyze_funnel`, `content_opportunities`, , `cloudflare_worker_metrics` and `weekly_growth_review`.
+- MCP tools: `growth_targets`, `site_audit`, `agent_brief`, `ask_specialist`, `analyze_logs`, `analyze_funnel`, `content_opportunities`, `cloudflare_worker_metrics` and `weekly_growth_review`.
 - Read-only HTTP SEO/health audits of the **main** site and **Gold** subdomain, including canonicals, title, description, H1, robots and sitemaps.
 - Weekly Monday 08:00 UTC scheduled specialist review using the Workers AI binding, with optional GitHub issue delivery.
 - Guardrails: recommendations and reports only. **No automatic code merge, production deploy, trading execution, messaging, customer database access or payment changes.**
