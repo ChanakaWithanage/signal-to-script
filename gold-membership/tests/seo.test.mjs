@@ -8,7 +8,9 @@ test("Gold public pages have canonical, social previews and crawlable sitemap", 
     const content = html(file);
     assert.ok(content.includes('<link rel="canonical" href="' + canonical + '">'), file);
     assert.ok(content.includes('<meta property="og:url" content="' + canonical + '">'), file);
-    assert.ok(content.includes('property="og:image"'), file);
+    for (const property of ["og:title", "og:description", "og:image"]) {
+      assert.ok(content.includes('property="' + property + '"'), file + " missing " + property);
+    }
   }
   assert.ok(html("robots.txt").includes("https://gold.signaltoscript.com/sitemap.xml"));
   const sitemap = html("sitemap.xml");

@@ -267,7 +267,8 @@ test('Legacy main-domain Gold trial routes permanently redirect to Gold Signal R
  assert.match(home,/37\.5% OFF/);
  assert.match(home,/https:\/\/gold\.signaltoscript\.com\//);
  assert.doesNotMatch(home,/Get Gold Breakout alerts for free/);
- assert.match(article,/https:\/\/gold\.signaltoscript\.com\/pricing\.html/);
+ assert.match(article,/href="https:\/\/gold\.signaltoscript\.com\/pricing"/);
+ assert.doesNotMatch(article,/href="https:\/\/gold\.signaltoscript\.com\/pricing\.html"/);
 });
 test('Retired main-domain Gold API no longer leaks real-time signals or creates free accounts',async()=>{
  const guest=new Request('https://signaltoscript.com/api/trial/data?days=30');
