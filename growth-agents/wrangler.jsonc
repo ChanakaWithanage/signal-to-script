@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "signaltoscript-growth-agents",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["0 8 * * 1"] },
+  "observability": { "enabled": true }
+}
