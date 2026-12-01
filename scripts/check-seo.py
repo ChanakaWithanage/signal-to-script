@@ -7,22 +7,33 @@ import xml.etree.ElementTree as ET
 public = Path(__file__).resolve().parents[1] / "public"
 domain = "https://signaltoscript.com"
 pages = {
-    "articles/sp500-opening-range-breakout-15m.html": "/articles/sp500-opening-range-breakout-15m.html",
-    "articles/gold-breakout-session-study.html": "/articles/gold-breakout-session-study.html",
-    "articles/portfolio-trend-dashboard.html": "/articles/portfolio-trend-dashboard.html",
+    "articles/sp500-opening-range-breakout-15m.html": "/articles/sp500-opening-range-breakout-15m",
+    "articles/gold-breakout-session-study.html": "/articles/gold-breakout-session-study",
+    "articles/portfolio-trend-dashboard.html": "/articles/portfolio-trend-dashboard",
     "index.html": "/",
-    "articles/no-wick-ema-retest-strategy.html": "/articles/no-wick-ema-retest-strategy.html",
-    "articles/free-pine-script-backtester-tradingview-alternative.html": "/articles/free-pine-script-backtester-tradingview-alternative.html",
-    "articles/gold-breakout-15m-strategy.html": "/articles/gold-breakout-15m-strategy.html",
-    "articles/supertrend-dema-reversal-strategy.html": "/articles/supertrend-dema-reversal-strategy.html",
-    "articles/1r-bear-breakout-achievements.html": "/articles/1r-bear-breakout-achievements.html",
-    "articles/pinbar-3-line-strike-combo-alerts.html": "/articles/pinbar-3-line-strike-combo-alerts.html",
-    "articles/automate-tradingview-strategies-chrome-extension.html": "/articles/automate-tradingview-strategies-chrome-extension.html",
-    "join.html": "/join.html",
-    "privacy.html": "/privacy.html",
-    "terms.html": "/terms.html",
-    "refunds.html": "/refunds.html"
+    "articles/no-wick-ema-retest-strategy.html": "/articles/no-wick-ema-retest-strategy",
+    "articles/free-pine-script-backtester-tradingview-alternative.html": "/articles/free-pine-script-backtester-tradingview-alternative",
+    "articles/gold-breakout-15m-strategy.html": "/articles/gold-breakout-15m-strategy",
+    "articles/supertrend-dema-reversal-strategy.html": "/articles/supertrend-dema-reversal-strategy",
+    "articles/1r-bear-breakout-achievements.html": "/articles/1r-bear-breakout-achievements",
+    "articles/pinbar-3-line-strike-combo-alerts.html": "/articles/pinbar-3-line-strike-combo-alerts",
+    "articles/automate-tradingview-strategies-chrome-extension.html": "/articles/automate-tradingview-strategies-chrome-extension",
+    "join.html": "/join",
+    "privacy.html": "/privacy",
+    "terms.html": "/terms",
+    "refunds.html": "/refunds"
 }
+ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+xml = ET.parse(public / "sitemap.xml")
+urls = [n.text for n in xml.findall(".//s:loc", ns)]
+required = {domain + path for path in pages.values()}
+assert len(set(urls)) == len(urls) and required <= set(urls), "Missing or duplicate sitemap URLs"
+for url in set(urls) - required:
+    match = re.fullmatch(re.escape(domain) + r"(/articles/[a-z0-9]+(?:-[a-z0-9]+)*)", url)
+    assert match, f"Unexpected sitemap URL: {url}"
+    path = match.group(1)
+    pages[path.lstrip("/") + ".html"] = path
+
 for filename, path in pages.items():
     html = (public / filename).read_text(encoding="utf-8")
     url = domain + path
@@ -36,11 +47,6 @@ for filename, path in pages.items():
         asset_path = match.group(1)[len(domain) + 1:]
         assert (public / asset_path).is_file(), (filename, asset_path)
 
-ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-xml = ET.parse(public / "sitemap.xml")
-urls = [n.text for n in xml.findall(".//s:loc", ns)]
-expected = {domain + path for path in pages.values()}
-assert set(urls) == expected and len(urls) == len(expected), "Unexpected sitemap URLs"
 assert domain + "/trial.html" not in urls, "Retired Gold trial must not be indexed"
 checkout=(public/"checkout.html").read_text(encoding="utf-8")
 assert 'name="robots" content="noindex, nofollow"' in checkout

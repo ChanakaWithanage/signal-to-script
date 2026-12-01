@@ -1,0 +1,39 @@
+name: Growth agents validation
+on:
+  pull_request:
+    paths:
+      - "growth-agents/**"
+      - "gold-membership/public/index.html"
+      - "gold-membership/public/pricing.html"
+      - "gold-membership/public/robots.txt"
+      - "gold-membership/public/sitemap.xml"
+      - "gold-membership/tests/seo.test.mjs"
+      - ".github/workflows/growth-agents.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "growth-agents/**"
+      - "gold-membership/public/index.html"
+      - "gold-membership/public/pricing.html"
+      - "gold-membership/public/robots.txt"
+      - "gold-membership/public/sitemap.xml"
+      - "gold-membership/tests/seo.test.mjs"
+      - ".github/workflows/growth-agents.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install MCP server dependencies
+        run: npm ci --prefix growth-agents --no-audit --no-fund
+      - name: Test specialist audits
+        run: npm --prefix growth-agents test
+      - name: Test Gold SEO pages
+        run: node --test gold-membership/tests/seo.test.mjs
+      - name: Verify Worker bundles without deploying
+        working-directory: growth-agents
+        run: npx wrangler deploy --dry-run --outdir /tmp/signaltoscript-growth-bundle

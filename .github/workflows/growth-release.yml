@@ -1,0 +1,34 @@
+name: Growth release
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  growth-release:
+    if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'growth/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate eligible files against the policy on main
+        run: |
+          git show "$BASE_SHA:growth-agents/src/release-scope.py" > "$RUNNER_TEMP/growth-release-scope.py"
+          python "$RUNNER_TEMP/growth-release-scope.py" "$BASE_SHA" "$HEAD_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify public SEO and Gold membership behavior
+        run: |
+          python scripts/check-seo.py
+          node --test tests/*.test.mjs gold-membership/tests/*.test.mjs
