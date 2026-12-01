@@ -6,12 +6,12 @@ This is a **separate** Cloudflare Worker. It does not replace either production 
 
 - Authenticated Streamable HTTP MCP at `/mcp` using Cloudflare Agents SDK (MCP SDK v2).
 - Eight specialist instructions: Entrepreneur, SEO, Log Analyst, Market Analyst, Developer, QA, Content, Trust.
-- MCP tools: `growth_targets`, `site_audit`, `agent_brief`, `ask_specialist`, `analyze_logs`, `analyze_funnel`, `content_opportunities`, and `weekly_growth_review`.
+- MCP tools: `growth_targets`, `site_audit`, `agent_brief`, `ask_specialist`, `analyze_logs`, `analyze_funnel`, `content_opportunities`, , `cloudflare_worker_metrics` and `weekly_growth_review`.
 - Read-only HTTP SEO/health audits of the **main** site and **Gold** subdomain, including canonicals, title, description, H1, robots and sitemaps.
 - Weekly Monday 08:00 UTC scheduled specialist review using the Workers AI binding, with optional GitHub issue delivery.
 - Guardrails: recommendations and reports only. **No automatic code merge, production deploy, trading execution, messaging, customer database access or payment changes.**
 
-The log-analysis tool only analyzes **sanitized events passed to it**; it cannot read private Cloudflare logs until a read-only analytics integration is explicitly added. The market-analysis tool returns **hypotheses**, not verified search volume or real-time market research. To assess actual acquisition and conversions, connect Search Console/GA4 and payment metrics (aggregated only) in a later iteration.
+The log-analysis tool analyzes **sanitized events passed to it**. An optional read-only Cloudflare GraphQL integration retrieves **sampled Worker invocation metrics**, not full private logs; workersInvocationsAdaptive has a 100-row query limit in this implementation and must not be used as a complete traffic or error count. The market-analysis tool returns **hypotheses**, not verified search volume or real-time market research. To assess actual acquisition and conversions, connect Search Console/GA4 and payment metrics (aggregated only) in a later iteration.
 
 ## Local setup
 
@@ -40,7 +40,8 @@ Test `http://localhost:8787/health` and connect an MCP client to `http://localho
 4. Run `npx wrangler deploy` and verify `https://signaltoscript-growth-agents.<account>.workers.dev/health`.
 5. Configure a **private** MCP client with `https://signaltoscript-growth-agents.<account>.workers.dev/mcp` and the Bearer secret. Do not publish the secret or add the endpoint to the customer-facing site.
 6. To deliver weekly reports as GitHub issues, create a fine-grained repository token scoped to this repository with **Issues: read/write** only, and run `npx wrangler secret put GITHUB_TOKEN`. The Worker never needs code-write or deployment permissions.
-7. Deploy again if you change the Wrangler configuration. The cron runs on **Mondays 08:00 UTC**.
+7. For sampled Cloudflare Worker health metrics, configure `CLOUDFLARE_ACCOUNT_ID` (nonsecret var), `CLOUDFLARE_WORKER_NAMES` (comma-separated allowed Worker names), and a **read-only Analytics token** using `npx wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN`. Do not use an unrestricted Cloudflare API key.
+8. Deploy again if you change the Wrangler configuration. The cron runs on **Mondays 08:00 UTC**.
 
 If the GitHub token is not configured, scheduled review status is recorded to Workers Logs and no issue is created. The public `/health` endpoint deliberately reveals no secret metrics. All other endpoints are bearer-protected. Cron triggers run without HTTP bearer authentication but do not expose any public write endpoint.
 
@@ -69,7 +70,7 @@ If the GitHub token is not configured, scheduled review status is recorded to Wo
 1. Google Search Console: clicks, impressions, search terms, pages indexed, average search position.
 2. GA4 or first-party privacy-conscious web analytics: landing page, referral source, site-to-Gold click, Telegram click, join intent.
 3. D1 aggregate counts: new trial users, request-to-payment success, active paying accounts, renewal, cancellations.
-4. Read-only Cloudflare GraphQL / Observability: 4xx/5xx and Workers exceptions; capture Gold alert delivery timestamps separately.
+4. Cloudflare Worker metrics are available as a sampled read-only GraphQL adapter when configured; add detailed read-only Observability for exceptions and capture Gold alert delivery timestamps separately.
 5. Verified content research: actual TradingView documentation and real Pine charts, dated community questions and comparable competitor feature pages.
 
 ## Current repo-specific review findings
