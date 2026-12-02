@@ -14,3 +14,9 @@ The scheduled implementation run starts daily at 13:30 Asia/Colombo. The Cloudfl
 8. Report the branch or PR, checks, deployed commit, verified results, KPI availability and next action privately. If checks are delayed, resume the same PR when the next scheduled cycle runs. An unsuccessful or unverified deployment stays open in the report.
 
 The two production Pages projects are `signal-to-script` and `gold-signal-room`. The Worker `signaltoscript-growth-agents` is deployed independently from the approved `main` configuration in `growth-agents/`. Use aggregate analytics to measure actual growth. Use public research for opportunity discovery and review any missing production data with the owner.
+
+## Social Media Manager
+
+Run this review when the owner requests it. Start with 28 days of TikTok and YouTube Shorts analytics from an approved connection or owner-provided exports. Compare hooks, topics and calls to action using available reach, watch time, completion rate, profile activity and follower growth.
+
+Draft one change to test, such as a new opening hook or a profile-link call to action for the free Gold Telegram channel or the website. Use platform-tagged website URLs for attribution where links are supported. Report Telegram link clicks separately from joins unless channel data confirms the joins. Share findings and drafts privately. The owner handles publishing and profile changes.
