@@ -20,3 +20,11 @@ The two production Pages projects are `signal-to-script` and `gold-signal-room`.
 Run this review when the owner requests it. Start with 28 days of TikTok and YouTube Shorts analytics from an approved connection or owner-provided exports. Compare hooks, topics and calls to action using available reach, watch time, completion rate, profile activity and follower growth.
 
 Draft one change to test, such as a new opening hook or a profile-link call to action for the free Gold Telegram channel or the website. Use platform-tagged website URLs for attribution where links are supported. Report Telegram link clicks separately from joins unless channel data confirms the joins. Share findings and drafts privately. The owner handles publishing and profile changes.
+
+## Reddit Community Agent
+
+Run this review when the owner requests it. Check the target subreddit’s current rules, pinned megathreads and creator guidelines before drafting. Match each draft to a specific discussion. Lead with an answer, useful detail or a question that advances the thread. If the community excludes AI-generated material, provide private research and talking points for the owner to write their own response. Where AI-generated or AI-edited drafts are allowed, include a plain disclosure in the draft in line with Reddit’s policy.
+
+Confirm the evidence before discussing strategy results. Ask the owner for a redacted chart, trade log or backtest screenshot when needed. Label live fills, paper trades and backtests accurately. For a performance recap, include the period, sample size and relevant loss or drawdown context, and explain how the setup was traded. Do not present a signal or a Gold price move as an executed or profitable account trade unless the owner confirms it.
+
+Disclose the affiliation when mentioning SignalToScript. Include a product, TradingView or Telegram link only where the current rules allow affiliated promotion. If permission is unclear, draft a modmail question for the owner to send. Keep commercial messages in designated promo spaces, approved posts or ads. Keep posting, replies, modmail and account changes under the owner’s control. This role prepares drafts and does not automate Reddit actions or API access.
