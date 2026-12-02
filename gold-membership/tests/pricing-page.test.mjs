@@ -25,9 +25,11 @@ test('Pricing is shown on both dashboard and dedicated page, with valid plan lin
    id+' crypto price differs from server pricing');
  }
  assert.match(css,/grid-template-columns:1fr/);
- for(const html of [index,pricing]){
+ for(const html of [index,pricing,home,popup]){
   assert.ok(html.includes('+$1,783.94 net profit'));
-  assert.ok(html.includes('TradingView backtest'));
+  assert.ok(html.includes('Gold Breakout 15M backtest'));
+  assert.doesNotMatch(html,/TradingView (?:Strategy Tester|backtest)/i);
+  assert.match(html,/href="https:\/\/t\.me\/goldfreesignalroom"[^>]*>Join Free Telegram Signals/);
  }
 });
 test('Membership administration offers all durations and script sends plan to server',async()=>{

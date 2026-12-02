@@ -16,7 +16,7 @@
  writeKey(NEXT_DUE_KEY,nextDue);
  if(/^\/trial(?:\.html)?\/?$/.test(location.pathname))return;
  const style=document.createElement('link');
- style.rel='stylesheet';style.href='/site-trial-prompt.css?v=20261202-gold-vip';
+ style.rel='stylesheet';style.href='/site-trial-prompt.css?v=20261202-telegram';
  document.head.append(style);
  function setNext(){nextDue=Date.now()+REPEAT_PROMPT_MS;writeKey(NEXT_DUE_KEY,nextDue)}
  function create(){
@@ -29,7 +29,7 @@
    '<span class="sts-trial-kicker">BLACK FRIDAY · 60% OFF</span>',
    '<h2 id="sts-trial-offer-title">Get the next Gold signal before everyone else.</h2>',
    '<p class="sts-trial-description">Real-time Gold BUY, SELL and EXIT alerts delivered directly to email, Discord or Telegram—even when the chart is closed.</p>',
-   '<p class="sts-trial-marketing"><strong>+$1,783.94 net profit</strong> in the published Gold Breakout 15M TradingView backtest on $10,000, Aug 3–Nov 11, 2026.</p>',
+   '<p class="sts-trial-marketing"><strong>+$1,783.94 net profit</strong> in the Gold Breakout 15M backtest on $10,000 starting capital, Aug 3–Nov 11, 2026.</p>',
    '<div class="sts-gold-price-box">',
    ' <span>STARTING FROM</span>',
    ' <div class="sts-gold-price-line"><strong>$4.99</strong><del>$12.49</del><b>60% OFF</b></div>',
@@ -38,14 +38,16 @@
    '<div class="sts-trial-benefits"><span>✓ Instant member alerts</span><span>✓ Real signal history</span><span>✓ 7 / 30 / 365-day access</span></div>',
    '<a class="sts-trial-primary" href="'+OFFER_URL+'">Unlock Black Friday pricing ↗</a>',
    '<p class="sts-trial-assurance">Monthly <del>$37.49</del> <strong>$14.99</strong> · Yearly <del>$224.99</del> <strong>$89.99</strong></p>',
+   '<a class="sts-trial-telegram" href="https://t.me/goldfreesignalroom" target="_blank" rel="noopener noreferrer">Join Free Telegram Signals</a>',
+   '<small class="sts-trial-footnote">Free signals arrive 30 minutes later.</small>',
    '<button type="button" class="sts-trial-later">Keep browsing</button>'
   ].join('');
   document.body.append(dialog);
   dialog.querySelector('.sts-trial-close').addEventListener('click',()=>dialog.close());
   dialog.querySelector('.sts-trial-later').addEventListener('click',()=>dialog.close());
-  dialog.querySelector('.sts-trial-primary').addEventListener('click',()=>{
-   writeKey(CLICKED_KEY,'1');
-  });
+  for(const link of dialog.querySelectorAll('.sts-trial-primary, .sts-trial-telegram')){
+   link.addEventListener('click',()=>writeKey(CLICKED_KEY,'1'));
+  }
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
   dialog.addEventListener('close',setNext);
   return dialog;

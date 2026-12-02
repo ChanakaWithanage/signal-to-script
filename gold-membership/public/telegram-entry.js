@@ -23,10 +23,9 @@
    anchor.href=url.href;
   }
  }
- const link=document.getElementById('public-telegram-link');
- if(link)fetch('/api/public-channel',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
+ const links=document.querySelectorAll('[data-public-telegram-link]');
+ if(links.length)fetch('/api/public-channel',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
   if(typeof data?.username!=='string'||!/^@[A-Za-z][A-Za-z0-9_]{4,31}$/.test(data.username))return;
-  link.href='https://t.me/'+data.username.slice(1);
-  link.hidden=false;
+  for(const link of links)link.href='https://t.me/'+data.username.slice(1);
  }).catch(()=>{});
 })();
