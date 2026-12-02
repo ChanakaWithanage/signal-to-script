@@ -7,22 +7,28 @@ test('Pricing is shown on both dashboard and dedicated page, with valid plan lin
  const index=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
  const pricing=await readFile(new URL('../public/pricing.html',import.meta.url),'utf8');
  const css=await readFile(new URL('../public/pricing.css',import.meta.url),'utf8');
+ const home=await readFile(new URL('../../public/index.html',import.meta.url),'utf8');
+ const popup=await readFile(new URL('../../public/site-trial-prompt.js',import.meta.url),'utf8');
+ const crypto=await readFile(new URL('../public/crypto-ui.js',import.meta.url),'utf8');
  for(const id of SALE_PLANS){
   const plan=GOLD_PLANS[id];
-  for(const html of [index,pricing]){
+  for(const html of [index,pricing,home,popup]){
    assert.match(html,/BLACK FRIDAY/);
-   assert.match(html,/37\.5% OFF/);
+   assert.match(html,/60% OFF/);
    assert.ok(html.includes(money(plan.priceCents)),id+' sale price missing');
-   assert.ok(html.includes(money(plan.regularCents)),id+' crossed-out reference price missing');
+   assert.ok(html.includes('<del>'+money(plan.regularCents)+'</del>'),id+' crossed-out reference price missing');
   }
   assert.ok(index.includes('data-plan="'+id+'"'),id+' homepage choice missing');
   assert.ok(pricing.includes('/?plan='+id+'#pricing'),id+' deep link missing');
   assert.ok(index.includes('name="plan" value="'+id+'"'),id+' request radio missing');
+  assert.ok(crypto.includes('<option value="'+id+'">'+plan.label+' · '+plan.days+' days · '+money(plan.priceCents)),
+   id+' crypto price differs from server pricing');
  }
  assert.match(css,/grid-template-columns:1fr/);
- assert.doesNotMatch(index,/data-plan-card="weekly"/);
- assert.doesNotMatch(pricing,/plan=weekly/);
- assert.match(index,/<del>\$40\.00<\/del>/);
+ for(const html of [index,pricing]){
+  assert.ok(html.includes('+$1,783.94 net profit'));
+  assert.ok(html.includes('TradingView backtest'));
+ }
 });
 test('Membership administration offers all durations and script sends plan to server',async()=>{
  const html=await readFile(new URL('../public/admin.html',import.meta.url),'utf8');
@@ -30,7 +36,7 @@ test('Membership administration offers all durations and script sends plan to se
  const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');
  for(const id of Object.keys(GOLD_PLANS)){
   assert.ok(html.includes('<option value="'+id+'"'),id);
-  if(id!=='weekly')assert.ok(app.includes(id+':{name:'),id+' missing in popup');
+  assert.ok(app.includes(id+':{name:'),id+' missing in popup');
  }
  assert.match(js,/confirmPaid:true/);
  assert.match(js,/email,plan,requestId/);
