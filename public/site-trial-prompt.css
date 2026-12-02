@@ -71,5 +71,6 @@
 .sts-gold-launch-offer .sts-trial-primary{display:flex;align-items:center;justify-content:center;background:#dbac56;color:#2b2317;font-weight:900;border:1px solid #d0a252;border-radius:10px;padding:15px 17px;text-decoration:none;text-align:center}
 .sts-gold-launch-offer .sts-trial-primary:hover{background:#efc577;color:#2b2317}
 .sts-gold-launch-offer .sts-trial-assurance{text-align:center;color:#758783;font-size:11px;margin:13px 0}
+.sts-trial-telegram{display:block;text-align:center;padding:10px;color:#236747;font-size:14px;font-weight:750;text-decoration:underline}
 .sts-gold-launch-offer .sts-trial-later{display:block;width:100%;border:0;color:#7e9198;background:none;padding:8px;text-decoration:underline;font-size:11px;cursor:pointer}
 @media(max-width:450px){.sts-gold-launch-offer{padding:23px 18px}.sts-gold-price-line{gap:8px}}
