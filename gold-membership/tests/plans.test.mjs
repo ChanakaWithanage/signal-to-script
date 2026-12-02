@@ -27,25 +27,25 @@ function dbStub({previousExpiry=0}={}){
  };
  return {db,statements,batches};
 }
-test('Temporary sale prices match the two active offers and preserve legacy weekly',()=>{
+test('All three sale plans retain their prices, durations and reference prices',()=>{
  assert.deepEqual(Object.keys(GOLD_PLANS),['weekly','monthly','yearly']);
  for(const [id,days,price,regular] of [
-  ['weekly',7,499,1249],['monthly',30,2500,4000],['yearly',365,20000,32000]
+  ['weekly',7,499,1249],['monthly',30,1499,3749],['yearly',365,8999,22499]
  ]){
   const p=planOf(id);
   assert.equal(p.days,days);
   assert.equal(p.priceCents,price);
   assert.equal(p.regularCents,regular);
-  if(id!=='weekly')assert.equal((regular-price)/regular,0.375);
+  assert.equal(Math.round(100*(regular-price)/regular),60);
  }
  assert.equal(money(499),'$4.99');
  assert.equal(planOf('lifetime'),null);
- assert.deepEqual(SALE_PLANS,['monthly','yearly']);
- assert.equal(salePlanOf('weekly'),null);
+ assert.deepEqual(SALE_PLANS,['weekly','monthly','yearly']);
+ assert.equal(salePlanOf('weekly'),planOf('weekly'));
  assert.equal(planOf('weekly').days,7);
  assert.equal(planDays('monthly'),30);
 });
-test('Public membership request persists the selected monthly or annual plan',async()=>{
+test('Public membership request persists the selected weekly, monthly or annual plan',async()=>{
  for(const plan of SALE_PLANS){
   const {db,statements}=dbStub();
   const req=new Request(origin+'/api/request',{
@@ -65,7 +65,7 @@ test('Invalid membership plan is rejected before storing requests',async()=>{
  const {db,statements}=dbStub();
  const req=new Request(origin+'/api/request',{
   method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},
-  body:JSON.stringify({email:'buyer@example.com',plan:'weekly'})
+  body:JSON.stringify({email:'buyer@example.com',plan:'lifetime'})
  });
  const response=await requestMembership({request:req,env:{DB:db}});
  assert.equal(response.status,400);

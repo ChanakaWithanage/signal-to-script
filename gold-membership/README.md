@@ -7,7 +7,7 @@ A separate Cloudflare Pages application for the Gold Breakout 15M strategy from 
 - New public signals and the current public strategy status are delayed **30 minutes AFTER the confirming 15-minute candle closes**. The delay is enforced in /api/data before returning candles, events, trade history and status. The UI does not receive unreleased candles.
 - Member sessions receive the latest confirmed candle results. The signal algorithm uses closed 15m candles, not an intrabar live quote.
 - Visitor popup after 45 seconds and subsequent 2-minute re-invitations; dismissing retains the delayed feed.
-- Black Friday prices: **30 days $25 (planned regular $40)** and **365 days $200 (planned regular $320)** — 37.5% below planned regular prices. Weekly sales temporarily disabled; previously issued weekly requests and invoices remain supported; see `/pricing.html` and the home-page cards. No repeating after a membership request in that page session.
+- Black Friday prices: **7 days $4.99 (planned regular $12.49)**, **30 days $14.99 (planned regular $37.49)** and **365 days $89.99 (planned regular $224.99)**, approximately 60% below planned regular prices. Previously issued invoices retain their original amount; see `/pricing.html` and the home-page cards. No repeating after a membership request in that page session.
 - Request form stores the selected monthly/yearly plan in Cloudflare D1, optional email to operator via Resend.
 - Admin page at /admin.html to list new requests, mark contacted/closed, and **explicitly mark payment confirmed and generate a monthly code**.
 - Login with verified email + reusable high-entropy code; server verifies hashed code, code expiry, account expiry and HttpOnly cookie each data request.
