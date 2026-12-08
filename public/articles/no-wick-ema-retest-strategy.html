@@ -44,6 +44,12 @@
 </div>
 </div>
 <section class="article"><div class="read-wrap article-body">
+<h2>How to open the strategy in TradingView</h2>
+<ol>
+  <li>Download the Pine Script above. To follow the examples in this guide, open a 15-minute XAUUSD chart in TradingView.</li>
+  <li>Open Pine Editor, create a new strategy, and replace the template with the full text from the downloaded file.</li>
+  <li>Save the script and select <strong>Add to chart</strong>. Open the Strategy Report below the chart to inspect the simulated trades.</li>
+</ol>
 <h2>What counts as a no-wick candle?</h2>
 <p>A bullish no-wick candle closes above its open, and its low equals its open. A bearish one closes below its open, and its high equals its open. The wick on the other side can still be there.</p>
 <p>The strategy also checks where the candle closes. For a buy setup, the close has to be above both the 20 EMA and the 50 EMA. For a sell setup, it has to be below both. Once a setup qualifies, the script places a limit order at the candle’s open. The order becomes eligible on the next bar.</p>
