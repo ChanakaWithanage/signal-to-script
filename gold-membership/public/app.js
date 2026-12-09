@@ -160,10 +160,10 @@ function updateAccess(member,email,expiry){
  $('member-first').hidden=!state.member;
  $('hero-title').innerHTML=state.member
   ?'Your Gold dashboard. <em>Real-time alerts are active.</em>'
-  :'Don\'t watch the next Gold move <em>30 minutes late.</em>';
+  :'Try the Gold Breakout indicator <em>free for 10 days.</em>';
  document.querySelector('.hero-copy>p').textContent=state.member
   ?'Your Gold strategy results and real-time BUY, SELL and EXIT alerts are here. Review your historical dollar profit, trade history, and latest signals in one place.'
-  :'Explore past BUY, SELL and EXIT signals, completed trades and historical returns for free. Members get real-time Gold alerts while public signals arrive 30 minutes later.';
+  :'See the overnight range, the first breakout and the stop-loss on your own 15-minute gold chart.';
  const badge=state.member?'MEMBER · REAL-TIME ALERTS':'PUBLIC · 30-MIN DELAY';
  for(const id of ['hero-tier','results-delay']){$(id).textContent=badge;$(id).classList.toggle('member',state.member)}
  $('chart-delay-label').textContent=state.member?'REAL-TIME MEMBER ALERTS':'30-MIN DELAY';
@@ -410,10 +410,16 @@ function wire(){
   if(next===60&&!state.member){openDialog('request');toast('60-day history is included with membership.');return}
   state.days=next;syncPeriodButtons();await loadData();
  }));
- // The first invitation appears within one minute, followed by a two-minute
- // re-invitation after dismissal. Requests stop prompts for this page session.
- setTimeout(()=>{if(!state.member&&!state.requestSent&&!document.querySelector('dialog[open]'))openDialog('request')},45000);
- setInterval(()=>{if(!state.member&&!state.requestSent&&state.offerSeen&&!document.querySelector('dialog[open]'))openDialog('request')},120000);
+ const trialDialog=$('indicator-dialog');
+ let downloaded=false;
+ document.querySelectorAll('a[href="https://signaltoscript.com/api/gold-indicator"]').forEach(link=>{
+  link.addEventListener('click',()=>{downloaded=true;if(trialDialog.open)trialDialog.close()});
+ });
+ function inviteToTrial(){
+  if(!state.member&&!state.requestSent&&!downloaded&&!document.hidden&&!document.querySelector('dialog[open]'))trialDialog.showModal();
+ }
+ setTimeout(inviteToTrial,30000);
+ trialDialog.addEventListener('close',()=>setTimeout(inviteToTrial,120000));
  setInterval(loadData,30000);
  setInterval(async()=>{
   if(state.member&&state.expiresAt&&Date.now()>=state.expiresAt){updateAccess(false);state.days=30;await loadData();openDialog('login')}

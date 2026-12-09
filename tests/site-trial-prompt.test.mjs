@@ -43,21 +43,19 @@ test('Gold Room promotion opens at 30 seconds and repeats two minutes after dism
  h.tick(29);assert.equal(h.dialogs.length,0);
  h.tick(1);assert.equal(h.dialogs.length,1);
  assert.equal(h.last().open,true);
- assert.match(h.last().innerHTML,/BLACK FRIDAY.*60% OFF/);
- assert.match(h.last().innerHTML,/\$4\.99/);
- assert.match(h.last().innerHTML,/<del>\$12\.49<\/del>/);
- assert.match(h.last().innerHTML,/https:\/\/gold\.signaltoscript\.com\/pricing"/);
+ assert.match(h.last().innerHTML,/free for 10 days/i);
+ assert.ok(h.last().innerHTML.includes('href="/api/gold-indicator"'));
  assert.match(h.last().innerHTML,/\+\$1,783\.94 net profit.*Gold Breakout 15M backtest/);
  assert.doesNotMatch(h.last().innerHTML,/TradingView|Strategy Tester/);
  assert.match(h.last().innerHTML,/https:\/\/t\.me\/goldfreesignalroom[^>]*>Join Free Telegram Signals/);
  h.last().close();h.tick(119);assert.equal(h.last().open,false);
  h.tick(1);assert.equal(h.last().open,true);
 });
-test('Choosing paid pricing or free Telegram prevents repeating the promotion in the same tab',()=>{
+test('Choosing the free download or free Telegram prevents repeating the promotion in the same tab',()=>{
  for(const selector of ['.sts-trial-primary','.sts-trial-telegram']){
   const h=harness();h.tick(30);
   h.last().querySelector(selector).listeners.get('click')();
-  assert.equal(h.storage.get('sts_gold_room_offer_clicked_v2'),'1');
+  assert.equal(h.storage.get('sts_gold_room_offer_clicked_v3'),'1');
   h.last().close();h.tick(300);
   assert.equal(h.last().open,false);
  }
@@ -84,7 +82,7 @@ test('Every main-domain HTML page retains site.js; new offer does not call legac
   assert.match(html,/src="\/site\.js"/,p);
  }
  const site=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
- assert.match(site,/site-trial-prompt\.js\?v=20261202-telegram/);
+ assert.match(site,/site-trial-prompt\.js\?v=20261209-indicator/);
  assert.doesNotMatch(script,/\/api\/trial\//);
  assert.doesNotMatch(script,/Get my free/);
 });

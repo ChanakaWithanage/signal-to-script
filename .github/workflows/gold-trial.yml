@@ -5,6 +5,8 @@ on:
     paths:
       - 'functions/_lib/gold-*.js'
       - 'functions/api/trial/**'
+      - 'functions/api/gold-indicator.js'
+      - 'tests/gold-indicator.test.mjs'
       - 'public/trial.*'
       - 'public/site.js'
       - 'public/site-trial-prompt.js'
@@ -17,6 +19,8 @@ on:
     paths:
       - 'functions/_lib/gold-*.js'
       - 'functions/api/trial/**'
+      - 'functions/api/gold-indicator.js'
+      - 'tests/gold-indicator.test.mjs'
       - 'public/trial.*'
       - 'workers/gold-alerts.js'
       - 'tests/gold-trial.test.mjs'
@@ -40,4 +44,4 @@ jobs:
           node --check workers/gold-alerts.js
           for f in functions/api/trial/*.js; do node --check "$f"; done
       - name: Strategy and access tests
-        run: node --test tests/gold-trial.test.mjs tests/site-trial-prompt.test.mjs
+        run: node --test tests/gold-indicator.test.mjs tests/gold-trial.test.mjs tests/site-trial-prompt.test.mjs
