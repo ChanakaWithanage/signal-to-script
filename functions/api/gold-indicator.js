@@ -2,10 +2,12 @@ import {randomToken, hashToken, noStore} from '../_lib/download-access.js';
 
 const DAY = 86400000;
 const COOKIE = '__Host-gold_indicator';
-const SUPPORT = 'Your trial has ended. Contact support@signaltoscript.com to extend your trial or reactivate Gold Breakout 15M.';
+const SUPPORT = 'Your trial has ended. Contact support@signaltoscript.com to extend your trial. Follow free Gold alerts on Telegram: https://t.me/goldfreesignalroom (30-minute delay).';
 
 export function indicator(expires) {
   return `//@version=6
+// Free Gold Signal Room (30-minute delay): https://t.me/goldfreesignalroom
+// Indicator setup and trial support: support@signaltoscript.com
 indicator("Gold Breakout 15M · Signal to Script", overlay=true)
 if timenow >= ${expires}
     runtime.error("${SUPPORT}")
