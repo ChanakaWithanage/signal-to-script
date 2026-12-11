@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Try Gold Breakout 15M | Signal to Script</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101715;color:#f4f5ef;font:1rem/1.55 system-ui,sans-serif}
+main{width:min(100% - 2.5rem,30rem);margin:clamp(2rem,10vh,6rem) auto}
+a{color:#efcb83}header,.policy-links{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap}.policy-links{margin-top:1rem}header{margin-bottom:2rem}header a{text-decoration:none;font-weight:700}
+section{background:#19231f;border:1px solid #3d4941;border-top:3px solid #e7bd6c;border-radius:1rem;padding:clamp(1.35rem,5vw,2.4rem)}
+small{color:#edc777;font-weight:650;letter-spacing:.08em}h1{font-size:clamp(2rem,6vw,2.7rem);line-height:1.08;letter-spacing:-.04em;margin:.65rem 0 1rem}p{color:#c6d1c9}label{display:block;font-weight:600;margin:1.5rem 0 .45rem}
+input,button{width:100%;font:inherit;border-radius:.5rem;padding:.8rem 1rem}input{color:#fff;background:#101715;border:1px solid #79897c}
+button{border:0;background:#efc779;color:#201c13;font-weight:700;cursor:pointer;margin-top:.8rem}
+button:hover{filter:brightness(1.08)}.guest{background:transparent;color:#e4eae5;border:1px solid #657367}
+:focus-visible{outline:3px solid #f4d99e;outline-offset:3px}footer{font-size:.875rem;margin:1rem 0;color:#b9c6bd}
+</style>
+</head>
+<body><main><header><a href="/">Signal to Script</a><a href="/join.html">Join free</a></header>
+<section><small>GOLD BREAKOUT 15M</small><h1>Try it on your gold chart.</h1>
+<p>Enter your email for 10 days of breakout signals on TradingView, or download a 5-day trial as a guest.</p>
+<form method="post" action="/api/gold-indicator">
+<label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+<button name="tier" value="email">Download my 10-day trial</button></form>
+<form method="post" action="/api/gold-indicator"><button class="guest" name="tier" value="guest">Continue with 5 days</button></form>
+</section><footer>Open the downloaded file in TradingView’s Pine Editor, then select Add to chart on a 15-minute gold chart.<nav class="policy-links" aria-label="Policies and support"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refunds.html">Refunds</a><a href="mailto:support@signaltoscript.com">Support</a></nav></footer></main></body></html>
