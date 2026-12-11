@@ -27,7 +27,7 @@
   dialog.innerHTML=[
    '<button type="button" class="sts-trial-close" aria-label="Close free indicator offer">×</button>',
    '<span class="sts-trial-kicker">GOLD BREAKOUT 15M</span>',
-   '<h2 id="sts-trial-offer-title">Try the Gold Breakout indicator free for 10 days.</h2>',
+   '<h2 id="sts-trial-offer-title">Try the Gold Breakout indicator free for 10 days with email.</h2>',
    '<p class="sts-trial-description">See the overnight range and the first breakout on your own gold chart.</p>',
    '<p class="sts-trial-marketing"><strong>+$1,783.94 net profit</strong> in the Gold Breakout 15M backtest on $10,000 starting capital, Aug 3–Nov 11, 2026.</p>',
    '<a class="sts-trial-primary" href="'+OFFER_URL+'">Download the free indicator</a>',
