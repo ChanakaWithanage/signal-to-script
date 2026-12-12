@@ -88,6 +88,7 @@
 # _headers rules do not apply. They set Cache-Control: no-store in their responses.
 
 /gold-challenge.json
+  Access-Control-Allow-Origin: https://gold.signaltoscript.com
   Cache-Control: no-store
 /gold-challenge
   Cache-Control: no-cache

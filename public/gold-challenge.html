@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>$300 to $1,000 Gold Challenge | Signal to Script</title>
-<meta name="description" content="Follow CW’s XAUUSD challenge from $300 to $1,000. Explore every recorded Bybit trade, entry, exit, swap and realized balance.">
+<meta name="description" content="Follow CW’s live XAUUSD trades from $300 to $1,000. Explore every recorded Bybit trade, entry, exit, swap and realized balance.">
 <link rel="canonical" href="https://signaltoscript.com/gold-challenge">
 <link rel="alternate" type="application/rss+xml" title="Gold challenge alerts" href="/api/gold-challenge-feed">
 <link rel="stylesheet" href="/styles.css">
@@ -44,18 +44,33 @@ details{margin-top:20px;font-size:14px}
 summary{cursor:pointer;color:var(--green);font-weight:600}
 details p{margin:10px 0}
 @media(max-width:850px){.grid{grid-template-columns:1fr}main{padding-top:24px}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:12px 0}td{border:0;padding:4px;text-align:left}td:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}td:nth-child(even){text-align:right}td small{font-size:11px}}
+.intro{font-size:17px;max-width:780px;color:#3d5549;margin-top:-12px}
+.paths{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:16px 0 10px;font-size:15px;font-weight:650}
+.paths a.try{display:inline-block;text-decoration:none;background:#19513e;color:#fff;border-radius:10px;padding:13px 20px}
+.paths a.try:hover{background:#10392d}
+.terms{margin-bottom:22px}
+.invite{margin-top:24px;background:#eef3ed}
+.invite p{margin-top:10px;max-width:780px}
+@media(max-width:560px){.paths{flex-direction:column;align-items:stretch;text-align:center}}
 </style>
 <script defer src="/gold-challenge.js"></script>
 </head>
 <body>
 <header><a class="brand" href="/"><span class="brand-mark">CW.</span> Signal to Script</a><a href="#journal">Trade history ↓</a></header>
 <main>
-<div class="eyebrow">XAUUSD.s &nbsp; / &nbsp; Bybit TradFi &nbsp; / &nbsp; Since 19 Nov 2026</div>
+<div class="eyebrow">Live trade results &nbsp; / &nbsp; XAUUSD.s &nbsp; / &nbsp; Bybit TradFi &nbsp; / &nbsp; Since 19 Nov 2026</div>
 <h1>$300 to $1,000 Gold Challenge</h1>
+<p class="intro">I started with $300 and I’m trading gold toward $1,000. Every result below comes from a closed trade on my live Bybit account, including the losses.</p>
+<div class="paths">
+<a class="try" href="/api/gold-indicator">Try Gold Breakout free ↓</a>
+<a href="https://t.me/goldfreesignalroom">Join the free signal room ↗</a>
+<a href="https://gold.signaltoscript.com/#pricing">Get real-time alerts ↗</a>
+</div>
+<p class="caption terms">TradingView trial · 5 days without email or 10 days with email. Free Telegram signals arrive 30 minutes later.</p>
 <p id="error" role="alert"></p>
 <div class="grid">
 <section class="panel">
-<div class="row"><div><small>Realized balance</small><div><strong id="balance">…</strong></div></div><div><strong id="gain"></strong><p class="caption" id="record"></p></div></div>
+<div class="row"><div><small>Live account · Realized challenge balance</small><div><strong id="balance">…</strong></div></div><div><strong id="gain"></strong><p class="caption" id="record"></p></div></div>
 <div id="chart"></div>
 <div class="row caption"><span>Start · $300</span><span id="last"></span></div>
 <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
@@ -78,6 +93,15 @@ details p{margin:10px 0}
 <p class="caption">MT5 server time · Prices and net results in USD</p>
 <table><thead><tr><th>Trade</th><th>Lots</th><th>Entry</th><th>Exit</th><th>Swap</th><th>Order level</th><th>Net P&amp;L</th><th>Balance</th></tr></thead><tbody id="rows"></tbody></table>
 <details><summary>How the balance is calculated</summary><p>The challenge starts at $300 and adds each closed trade’s net P&amp;L, including swaps and fees. Deposits, withdrawals and open positions are excluded. Progress measures the $700 profit needed to reach $1,000.</p><p>The first 13 trades come from Bybit completed orders. SL and TP show the levels in the broker comments. Exit shows the actual fill. I post new updates manually, so publication can lag execution.</p></details>
+<section class="panel invite">
+<h2>Trade the breakout on your own chart</h2>
+<p>Open a 15-minute XAUUSD chart in TradingView. Gold Breakout marks the overnight range, the first breakout and the stop level so you can follow the setup yourself.</p>
+<div class="paths">
+<a class="try" href="/api/gold-indicator">Download the free trial ↓</a>
+<a href="/articles/gold-breakout-15m-strategy">See how it works</a>
+</div>
+<p>Ready for the full Gold Breakout strategy? <a href="/checkout?script=gold-breakout-15m">Get the Lifetime Script Pass ↗</a></p>
+</section>
 <noscript>Enable JavaScript to load the trade journal or subscribe to the RSS feed.</noscript>
 </main>
 <footer><a href="https://t.me/goldfreesignalroom">Free Gold Signal Room ↗</a><a href="mailto:support@signaltoscript.com">support@signaltoscript.com</a></footer>
