@@ -86,3 +86,10 @@
 
 # /api/count and /api/download are Pages Functions, not static files:
 # _headers rules do not apply. They set Cache-Control: no-store in their responses.
+
+/gold-challenge.json
+  Cache-Control: no-store
+/gold-challenge
+  Cache-Control: no-cache
+/gold-challenge.js
+  Cache-Control: no-cache
