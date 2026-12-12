@@ -26,7 +26,7 @@ for slug in slugs:
         assert f'data-buy-script="{slug}"' in home, f"Missing buy tracker: {slug}"
     assert f'data-download-script="{slug}"' not in home, f"Paid CTA marked as free: {slug}"
 assert home.index('id="premium-scripts"')<home.index('id="free-scripts"')
-assert "free for 10 days" in home
+assert "5 days without email or 10 days with email" in home
 assert 'href="/api/gold-indicator"' in home.split('gold-library-feature',1)[1].split('<div class="feature"',1)[0]
 assert "$4.99" in checkout and "$12.99 crypto" in checkout
 assert 'href="/trial.html"' not in home and "Try it before you buy" not in home

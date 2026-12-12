@@ -43,7 +43,7 @@ test('Gold Room promotion opens at 30 seconds and repeats two minutes after dism
  h.tick(29);assert.equal(h.dialogs.length,0);
  h.tick(1);assert.equal(h.dialogs.length,1);
  assert.equal(h.last().open,true);
- assert.match(h.last().innerHTML,/free for 10 days/i);
+ assert.match(h.last().innerHTML,/5 days without email or 10 days with email/i);
  assert.ok(h.last().innerHTML.includes('href="/api/gold-indicator"'));
  assert.match(h.last().innerHTML,/\+\$1,783\.94 net profit.*Gold Breakout 15M backtest/);
  assert.doesNotMatch(h.last().innerHTML,/TradingView|Strategy Tester/);
@@ -82,7 +82,7 @@ test('Every main-domain HTML page retains site.js; new offer does not call legac
   assert.match(html,/src="\/site\.js"/,p);
  }
  const site=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
- assert.match(site,/site-trial-prompt\.js\?v=20261209-indicator/);
+ assert.match(site,/site-trial-prompt\.js\?v=20261212-trial-options/);
  assert.doesNotMatch(script,/\/api\/trial\//);
  assert.doesNotMatch(script,/Get my free/);
 });
