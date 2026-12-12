@@ -13,7 +13,7 @@ for page in public.rglob("*.html"):
     html=page.read_text(encoding="utf-8")
     assert "—" not in html, f"Em dash in {page}"
     assert 'href="/join.html"' in html, f"Sign-in navigation missing in {page}"
-    if page.name not in {"gold-indicator-trial.html", "join.html", "privacy.html", "terms.html", "refunds.html", "checkout.html"}:
+    if page.name not in {"gold-indicator-trial.html", "supertrend-indicator-trial.html", "join.html", "privacy.html", "terms.html", "refunds.html", "checkout.html"}:
         assert "ca-pub-9855777255503695" in html, f"AdSense missing in {page}"
     else:
         assert "googlesyndication.com" not in html, f"Ads should not load on sign-in or policy pages: {page}"
@@ -84,3 +84,10 @@ assert "2026" in gold and "59.7%" in gold and "1.893" in gold
 assert "'gold-breakout-15m':'Gold Breakout 15M Strategy'" not in site
 assert 'href="/checkout.html?script=gold-breakout-15m"' not in gold
 assert 'data-buy-script="supertrend-dema-reversal"' in (public/"articles/supertrend-dema-reversal-strategy.html").read_text(encoding="utf-8")
+
+supertrend = (public/"articles/supertrend-dema-reversal-strategy.html").read_text(encoding="utf-8")
+assert 'href="/api/supertrend-indicator"' in supertrend
+supertrend_trial = (public/"supertrend-indicator-trial.html").read_text(encoding="utf-8")
+assert supertrend_trial.count('action="/api/supertrend-indicator"') == 2
+assert 'name="tier" value="email"' in supertrend_trial
+assert 'name="tier" value="guest"' in supertrend_trial
