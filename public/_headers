@@ -32,6 +32,9 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 # Site CSS and JS are NOT fingerprinted: never cache them as immutable.
+/indicator-trial.css
+  Cache-Control: public, max-age=0, must-revalidate
+
 /styles.css
   Cache-Control: public, max-age=0, must-revalidate
 

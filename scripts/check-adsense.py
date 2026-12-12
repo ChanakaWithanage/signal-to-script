@@ -14,7 +14,7 @@ ads_file = ROOT / "ads.txt"
 if not ads_file.exists() or ADS_LINE not in ads_file.read_text(encoding="utf-8").splitlines():
     errors.append("public/ads.txt: publisher entry missing")
 
-ad_free_pages = {"join.html", "privacy.html", "terms.html", "refunds.html", "checkout.html", "gold-indicator-trial.html"}
+ad_free_pages = {"join.html", "privacy.html", "terms.html", "refunds.html", "checkout.html", "gold-indicator-trial.html", "supertrend-indicator-trial.html"}
 excluded_pages = ad_free_pages | {"404.html", "trial.html"}
 pages = sorted(p for p in ROOT.rglob("*.html") if p.name not in excluded_pages)
 for ad_free_page in sorted(ad_free_pages):
