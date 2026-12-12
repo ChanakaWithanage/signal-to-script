@@ -15,6 +15,7 @@ if(menu&&nav){
 const scripts={
   '1r-bear-breakout-achievements':'1R Bear Breakout Achievements',
   'goat-trap-pinbar-3ls-combo':'Goat Trap Pinbar + 3LS',
+  'ut-bot-dashboard':'UT Bot Dashboard (Pine Script v5)',
   'supertrend-visual-bridge':'Supertrend Visual Bridge',
   'no-wick-ema-retest-strategy':'No-Wick EMA Retest Strategy'
 };
