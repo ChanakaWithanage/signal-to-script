@@ -1,11 +1,13 @@
 import {indicatorTrial} from '../_lib/indicator-trial.js';
 
-const SUPPORT = 'Your trial has ended. Contact support@signaltoscript.com to extend your trial. Follow free Gold alerts on Telegram: https://t.me/goldfreesignalroom (30-minute delay).';
+const SUPPORT = 'Your trial has ended. Contact support@signaltoscript.com to request an extension or buy lifetime access at https://signaltoscript.com/checkout?script=gold-breakout-15m. Follow free Gold alerts on Telegram: https://t.me/goldfreesignalroom (30-minute delay).';
 
 export function indicator(expires) {
   return `//@version=6
 // Free Gold Signal Room (30-minute delay): https://t.me/goldfreesignalroom
-// Indicator setup and trial support: support@signaltoscript.com
+// Paste into TradingView Pine Editor and select Add to chart on XAUUSD 15m.
+// Lifetime access: https://signaltoscript.com/checkout?script=gold-breakout-15m
+// Setup or trial extensions: support@signaltoscript.com
 indicator("Gold Breakout 15M · Signal to Script", overlay=true)
 if timenow >= ${expires}
     runtime.error("${SUPPORT}")
@@ -73,6 +75,7 @@ alertcondition(exitSignal, "Gold EXIT", "Gold Breakout 15M EXIT")
 }
 
 export const {onRequestGet, onRequestPost} = indicatorTrial({
+  direct: true,
   cookie: '__Host-gold_indicator',
   landing: '/gold-indicator-trial',
   filename: 'Gold-Breakout-15M-Trial.pine',

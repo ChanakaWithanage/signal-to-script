@@ -2,7 +2,7 @@ import {randomToken, hashToken, noStore} from './download-access.js';
 
 const DAY = 86400000;
 
-export function indicatorTrial({cookie, landing, filename, tablePrefix, expiredMessage, indicator}) {
+export function indicatorTrial({cookie, landing, filename, tablePrefix, expiredMessage, indicator, direct = false}) {
   // The prefix and cookie are constants supplied by the route, never request data.
   const trialsTable = tablePrefix + '_trials';
   const downloadsTable = tablePrefix + '_downloads';
@@ -16,7 +16,13 @@ export function indicatorTrial({cookie, landing, filename, tablePrefix, expiredM
     return cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=31536000';
   }
 
-  function onRequestGet({request}) {
+  function onRequestGet({request, env}) {
+    if (direct) {
+      const purpose = request.headers.get('Sec-Purpose') || request.headers.get('Purpose') || '';
+      if (request.method === 'HEAD' || /prefetch|prerender/i.test(purpose))
+        return new Response(null, {status:204, headers:noStore()});
+      return issue(request, env, null);
+    }
     return new Response(null, {status:302, headers:{...noStore(), Location:landing,
       'Set-Cookie':trialCookie(browserToken(request))}});
   }
@@ -25,6 +31,7 @@ export function indicatorTrial({cookie, landing, filename, tablePrefix, expiredM
     const headers = {...noStore(), 'X-Robots-Tag':'noindex, nofollow'};
     if (request.headers.get('Origin') !== new URL(request.url).origin)
       return new Response('Please open the trial download page.', {status:403, headers});
+    if (direct) return issue(request, env, null); // Cached forms cannot upgrade a trial.
     let form;
     try { form = await request.formData(); }
     catch { return new Response('Invalid trial request.', {status:400, headers}); }
@@ -32,6 +39,11 @@ export function indicatorTrial({cookie, landing, filename, tablePrefix, expiredM
     const email = tier === 'email' ? String(form.get('email') || '').trim().toLowerCase() : null;
     if (tier !== 'guest' && (tier !== 'email' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))
       return new Response('Enter a valid email address to get the 10-day trial.', {status:400, headers});
+    return issue(request, env, email);
+  }
+
+  async function issue(request, env, email) {
+    const headers = {...noStore(), 'X-Robots-Tag':'noindex, nofollow'};
     const token = browserToken(request);
     const key = await hashToken(token);
     const now = Date.now();
