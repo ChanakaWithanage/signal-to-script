@@ -148,7 +148,24 @@
       "net": -34.07,
       "swap": 0,
       "order": "SL3685"
+    },
+    {
+      "id": 14,
+      "side": "Short",
+      "lots": 0.01,
+      "opened": "2026-12-14 07:45:05",
+      "closed": "2026-12-14 19:16:13",
+      "entry": 3705.38,
+      "exit": 3658.89,
+      "net": 46.49,
+      "swap": 0
     }
   ],
-  "updates": []
+  "updates": [
+    {
+      "title": "CLOSED · SELL at 3658.89 · +$46.49",
+      "message": "Trade #14 closed at 19:16:13 MT5 on 14 Dec 2026. Sold 0.01 lots of XAUUSD at 3705.38. Realized challenge balance $645.67.",
+      "published": "2026-12-14T17:39:48Z"
+    }
+  ]
 }
