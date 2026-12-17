@@ -235,6 +235,20 @@
       "title": "CLOSED · BUY at 3624.42 · −$8.26",
       "message": "16 Dec 2026 · Three more 0.01 lot XAUUSD buys closed. #17 +$12.03, #18 +$0.29 and #19 −$8.26. Combined net +$4.06. Realized balance $665.75.",
       "published": "2026-12-17T03:05:23Z"
+    },
+    {
+      "title": "OPEN · BUY XAUUSD at 3684.31",
+      "message": "0.01 lot opened 17 Dec 2026 at 09:37:54 MT5. Stop loss 3649.00. No take profit set. Realized balance $665.75.",
+      "published": "2026-12-17T09:33:29Z"
     }
-  ]
+  ],
+  "position": {
+    "side": "BUY",
+    "symbol": "XAUUSD.s",
+    "lots": 0.01,
+    "entry": 3684.31,
+    "sl": "3649.00",
+    "tp": "—",
+    "opened": "2026-12-17 09:37:54"
+  }
 }

@@ -122,6 +122,7 @@ async function refresh(){
     render(data)
     const fresh = current ? data.updates.filter(u=>!current.updates.some(v=>v.published===u.published)) : []
     current = data
+    refreshEstimate()
     if(enabled) for(const update of fresh){
       try{
         new Notification(update.title,{body:update.message,tag:'gold-'+update.published})
@@ -136,3 +137,33 @@ async function refresh(){
 refresh()
 setInterval(refresh,30000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) refresh()})
+
+let quoting=false, previousQuote, changedAt
+async function refreshEstimate(){
+  const x=current?.position
+  if(!x || quoting || document.hidden) return
+  const panel=el('signal')
+  let output=el('floatingEstimate')
+  if(!output){
+    output=document.createElement('p')
+    output.id='floatingEstimate'
+    output.setAttribute('aria-live','off')
+    panel.append(output)
+  }
+  quoting=true
+  try{
+    const r=await fetch('/api/gold-spot',{signal:AbortSignal.timeout(4900)})
+    if(!r.ok) throw Error()
+    const {price,checked}=await r.json()
+    if(!Number.isFinite(price)||!Number.isFinite(checked)||Date.now()-checked>30000) throw Error()
+    if(previousQuote!==price){previousQuote=price;changedAt=Date.now()}
+    if(Date.now()-changedAt>180000||el('error').textContent) throw Error()
+    const pnl=Math.round((price-x.entry)*x.lots*100*(x.side==='BUY'?1:-1)*100)/100
+    output.className=tone(pnl)
+    output.textContent='Estimated unrealized P&L '+signed(pnl)+' · XAUUSD spot '+price.toFixed(2)+' · '+new Date(checked).toISOString().slice(11,19)+' UTC · Before costs'
+  }catch{
+    output.className=''
+    output.textContent='Unrealized P&L unavailable · Retrying'
+  }finally{quoting=false}
+}
+setInterval(refreshEstimate,5000)
