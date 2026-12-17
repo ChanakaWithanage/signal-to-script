@@ -182,6 +182,42 @@
       "exit": 3692.59,
       "net": 15.97,
       "swap": -0.67
+    },
+    {
+      "id": 17,
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-16 13:02:24",
+      "closed": "2026-12-16 13:38:43",
+      "entry": 3652.02,
+      "exit": 3664.05,
+      "net": 12.03,
+      "swap": 0,
+      "order": "TP3664"
+    },
+    {
+      "id": 18,
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-16 16:15:47",
+      "closed": "2026-12-16 16:41:34",
+      "entry": 3636.63,
+      "exit": 3636.92,
+      "net": 0.29,
+      "swap": 0,
+      "order": "SL3637"
+    },
+    {
+      "id": 19,
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-16 17:26:06",
+      "closed": "2026-12-16 17:55:19",
+      "entry": 3632.68,
+      "exit": 3624.42,
+      "net": -8.26,
+      "swap": 0,
+      "order": "SL3624.50"
     }
   ],
   "updates": [
@@ -194,6 +230,11 @@
       "title": "CLOSED · BUY at 3692.59 · +$15.97",
       "message": "Trade #15 closed at 3706.03 for +$0.05. Trade #16 closed at 03:02:16 MT5 on 16 Dec 2026 for +$15.97 after $0.67 swap. Both were 0.01 lot XAUUSD buys. Realized challenge balance $661.69.",
       "published": "2026-12-16T03:19:46Z"
+    },
+    {
+      "title": "CLOSED · BUY at 3624.42 · −$8.26",
+      "message": "16 Dec 2026 · Three more 0.01 lot XAUUSD buys closed. #17 +$12.03, #18 +$0.29 and #19 −$8.26. Combined net +$4.06. Realized balance $665.75.",
+      "published": "2026-12-17T03:05:23Z"
     }
   ]
 }
