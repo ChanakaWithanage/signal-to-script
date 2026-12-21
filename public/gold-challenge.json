@@ -282,15 +282,24 @@
       "title": "OPEN · SELL XAUUSD at 3663.97",
       "message": "0.01 lot opened 21 Dec 2026 at 07:15:02 MT5. Take profit 3582.00 · Stop loss 3692.00. Realized balance $730.20.",
       "published": "2026-12-21T05:16:04Z"
+    },
+    {
+      "title": "OPEN · SELL XAUUSD at 3663.97",
+      "message": "Trade #206858050 opened 21 Dec 2026 at 07:15:02 MT5. Short 0.01 lots at 3663.97. Take profit 3582.00 · Stop loss 3692.00. Last reported price 3664.51 with unrealized P&L -0.54 USDx (snapshot; not live). Realized challenge balance remains $730.20.",
+      "published": "2026-12-21T04:15:02Z"
     }
   ],
   "position": {
+    "id": "206858050",
     "side": "SELL",
     "symbol": "XAUUSD.s",
     "lots": 0.01,
+    "opened": "2026-12-21 07:15:02",
     "entry": 3663.97,
-    "sl": "3692.00",
-    "tp": "3582.00",
-    "opened": "2026-12-21 07:15:02"
+    "tp": 3582,
+    "sl": 3692,
+    "lastReportedPrice": 3664.51,
+    "lastReportedPnl": -0.54,
+    "reportedAt": "2026-12-21 07:15:02 MT5 (snapshot time not provided)"
   }
 }
