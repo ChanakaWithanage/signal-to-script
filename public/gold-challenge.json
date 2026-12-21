@@ -240,6 +240,18 @@
       "exit": 3638.91,
       "net": 34.42,
       "swap": 0
+    },
+    {
+      "id": 22,
+      "brokerId": "206858050",
+      "side": "Short",
+      "lots": 0.01,
+      "opened": "2026-12-21 07:15:02",
+      "closed": "2026-12-21 21:06:36",
+      "entry": 3663.97,
+      "exit": 3618.25,
+      "net": 45.72,
+      "swap": 0
     }
   ],
   "updates": [
@@ -287,19 +299,11 @@
       "title": "OPEN · SELL XAUUSD at 3663.97",
       "message": "Trade #206858050 opened 21 Dec 2026 at 07:15:02 MT5. Short 0.01 lots at 3663.97. Take profit 3582.00 · Stop loss 3692.00. Last reported price 3664.51 with unrealized P&L -0.54 USDx (snapshot; not live). Realized challenge balance remains $730.20.",
       "published": "2026-12-21T04:15:02Z"
+    },
+    {
+      "title": "CLOSED · SELL at 3618.25 · +$45.72",
+      "message": "Trade #22 closed on 21 Dec 2026 at 21:06:36 MT5. Sold 0.01 lot of XAUUSD at 3663.97 and exited at 3618.25. Realized balance $775.92.",
+      "published": "2026-12-21T19:16:49Z"
     }
-  ],
-  "position": {
-    "id": "206858050",
-    "side": "SELL",
-    "symbol": "XAUUSD.s",
-    "lots": 0.01,
-    "opened": "2026-12-21 07:15:02",
-    "entry": 3663.97,
-    "tp": 3582,
-    "sl": 3692,
-    "lastReportedPrice": 3664.51,
-    "lastReportedPnl": -0.54,
-    "reportedAt": "2026-12-21 07:15:02 MT5 (snapshot time not provided)"
-  }
+  ]
 }
