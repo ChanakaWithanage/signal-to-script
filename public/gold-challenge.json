@@ -277,6 +277,20 @@
       "title": "CLOSED · SELL at 3638.91 · +$34.42",
       "message": "Trade #21 closed on 18 Dec 2026 at 17:22:55 MT5. Sold 0.01 lot of XAUUSD at 3673.33 and exited at 3638.91. Realized balance $730.20.",
       "published": "2026-12-18T15:24:55Z"
+    },
+    {
+      "title": "OPEN · SELL XAUUSD at 3663.97",
+      "message": "0.01 lot opened 21 Dec 2026 at 07:15:02 MT5. Take profit 3582.00 · Stop loss 3692.00. Realized balance $730.20.",
+      "published": "2026-12-21T05:16:04Z"
     }
-  ]
+  ],
+  "position": {
+    "side": "SELL",
+    "symbol": "XAUUSD.s",
+    "lots": 0.01,
+    "entry": 3663.97,
+    "sl": "3692.00",
+    "tp": "3582.00",
+    "opened": "2026-12-21 07:15:02"
+  }
 }
