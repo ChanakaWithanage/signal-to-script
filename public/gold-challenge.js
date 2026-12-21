@@ -4,6 +4,7 @@ const signed = value => (value > 0 ? '+' : '') + money(value)
 const tone = value => value < 0 ? 'down' : 'up'
 const fields = ['Trade','Lots','Entry','Exit','Swap','Order level','Net P&L','Balance']
 let historyRows = []
+let activePosition = null
 let current, loading = false
 const supportsAlerts = 'Notification' in window
 let enabled = supportsAlerts && Notification.permission === 'granted' && localStorage.getItem('challengeAlerts') === 'yes'
@@ -48,6 +49,21 @@ function selected(){
 function renderRows(){
   const body = el('rows')
   body.replaceChildren()
+  const activeFilter = el('filter').value
+  if(activePosition && (activeFilter === 'All trades' || activeFilter === 'Short' && activePosition.side === 'SELL' || activeFilter === 'Long' && activePosition.side === 'BUY')){
+    const p = activePosition
+    const row = body.insertRow()
+    row.className = 'open-position'
+    const values = ['OPEN · ' + (p.side === 'SELL' ? 'Short' : 'Long'),p.lots,Number(p.entry).toFixed(2),'OPEN', '—', 'TP ' + Number(p.tp).toFixed(2) + ' / SL ' + Number(p.sl).toFixed(2), 'Unrealized: ' + signed(Number(p.lastReportedPnl)), '—']
+    values.forEach((value,i)=>{
+      const cell = row.insertCell()
+      cell.dataset.label = fields[i]
+      cell.textContent = value
+      if(i === 6) cell.className = tone(Number(p.lastReportedPnl))
+      if(i === 2){const time=document.createElement('small');time.textContent=p.opened+' MT5';cell.append(time)}
+      if(i === 6){const note=document.createElement('small');note.textContent='Broker snapshot, not live';cell.append(note)}
+    })
+  }
   for(const t of selected()){
     const row = body.insertRow()
     const cells = ['#'+t.id+' '+t.side,t.lots,t.entry.toFixed(2),t.exit.toFixed(2),signed(t.swap),
@@ -77,7 +93,8 @@ el('csv').onclick = ()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 
-function render({trades,updates}){
+function render({trades,updates,position}){
+  activePosition = position || null
   let cents = 30000
   const balances = [300]
   historyRows = trades.map(t=>{
