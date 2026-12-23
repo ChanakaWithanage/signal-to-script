@@ -2,27 +2,57 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {onRequestGet,onRequestPost} from '../functions/api/gold-card.js';
-test('Gold hosted payment pricing, redirect, manual review and duplicate callbacks',async t=>{
+test('Gold purchase, callback verification, automatic delivery and expiry',async t=>{
  const db=new DatabaseSync(':memory:');
  const env={DB:{prepare(sql){const s=db.prepare(sql);return {run:()=>s.run(),bind:(...args)=>({run:()=>({meta:s.run(...args)}),first:()=>s.get(...args)})}}},TRIAL_EMAIL_FROM:'support@signaltoscript.com',RESEND_API_KEY:'mock'};
  const url='https://signaltoscript.com/api/gold-card';
- let callback,mails=0;
- t.mock.method(globalThis,'fetch',async u=>{
-  if(u==='https://api.resend.com/emails'){mails++;return new Response('ok')}
+ let callback,mails=0,info={status:'unpaid'};
+ t.mock.method(globalThis,'fetch',async (u,opts)=>{
+  if(u==='https://api.resend.com/emails'){assert.deepEqual(JSON.parse(opts.body).to,['test+1@example.com']);mails++;return new Response('ok')}
   const q=new URL(u).searchParams;
+  if(q.has('ipn_token')){assert.equal(q.get('ipn_token'),'secret+');return Response.json(info)}
   assert.equal(q.get('address'),'0xbf0Ee5FC3b8DD9A9CDff376a7d39b4C6C34Ad7F0');
   callback=q.get('callback');
-  return Response.json({callback_url:callback,address_in:'abc%2B%2F%3D',polygon_address_in:'0x'+'b'.repeat(40)});
+  return Response.json({callback_url:callback,address_in:'abc%2B%2F%3D',polygon_address_in:'0x'+'b'.repeat(40),ipn_token:'secret%2B'});
  });
- const start=plan=>onRequestPost({env,request:new Request(url,{method:'POST',headers:{Origin:'https://signaltoscript.com','Content-Type':'application/json'},body:JSON.stringify({email:'test+1@example.com',plan,amount:0})})});
+ const start=(plan,provider)=>onRequestPost({env,request:new Request(url,{method:'POST',headers:{Origin:'https://signaltoscript.com','Content-Type':'application/json'},body:JSON.stringify({email:'test+1@example.com',plan,provider,amount:0})})});
+ const get=link=>onRequestGet({env,request:new Request(link)});
+ const download=id=>get(url+'?download='+id);
+ const notify=()=>get(callback+'&value_coin=999&coin=polygon_usdc&txid_out=0x'+'1'.repeat(64));
  assert.equal((await start('fake')).status,400);
- for(const [plan,amount] of Object.entries({weekly:'4.99',monthly:'14.99',lifetime:'144.99'})){
-  const link=new URL((await (await start(plan)).json()).url);
-  assert.equal(link.origin+link.pathname,'https://pay.card2crypto.org/pay.php');
-  assert.deepEqual(Object.fromEntries(link.searchParams),{address:'abc+/=',amount,provider:'hosted',email:'test+1@example.com',currency:'USD'});
+ assert.equal((await start('weekly','applepay')).status,400);
+ let n=0;
+ for(const [plan,amount,provider] of [['weekly','4.99','stripe'],['monthly','14.99','creditcard'],['lifetime','144.99','hosted']]){
+  const data=await (await start(plan,provider)).json(),link=new URL(data.url);
+  assert.equal(link.pathname,provider==='hosted'?'/pay.php':'/process-payment.php');
+  assert.deepEqual(Object.fromEntries(link.searchParams),{address:'abc+/=',amount,provider,email:'test+1@example.com',currency:'USD'});
+  assert.equal((await download(data.id)).status,403);
+  if(!n){
+   await notify();assert.equal((await download(data.id)).status,403);
+   db.exec('UPDATE gold_card_delivery SET next_check=0');
+  }
+  info={status:'paid',coin:'polygon_usdc',value_coin:amount,txid_out:'0x'+String(++n).repeat(64)};
+  await notify();await notify();
+  assert.equal(mails,n);
+  const file=await download(data.id);
+  assert.equal(file.status,200);
+  const text=await file.text();
+  assert.equal(text,await (await download(data.id)).text());
+  if(n===3)assert.doesNotMatch(text,/if timenow/);
+  else{
+   const ts=db.prepare('select paid_ms from gold_card_delivery where id=?').get(data.id).paid_ms;
+   assert.ok(text.includes(String(ts+(n===1?7:30)*86400000)));
+   db.prepare('UPDATE gold_card_delivery SET paid_ms=1 WHERE id=?').run(data.id);
+   assert.equal((await download(data.id)).status,403);
+  }
  }
- const notify=()=>onRequestGet({env,request:new Request(callback+'&value_coin=0.25&coin=polygon_usdc&txid_out=0x'+'1'.repeat(64))});
- await notify();await notify();
- assert.equal(mails,1);
- assert.equal(db.prepare("SELECT status FROM gold_card_orders WHERE plan='lifetime'").get().status,'review');
+ const duplicate=await (await start('weekly')).json();await notify();
+ assert.equal((await download(duplicate.id)).status,403);
+ const short=await (await start('weekly')).json();
+ info.value_coin='2.494999';info.txid_out='0x'+'a'.repeat(64);await notify();
+ assert.equal((await download(short.id)).status,403);
+ assert.equal(mails,3);
+ const half=await (await start('weekly')).json();
+ info.value_coin='2.495';info.txid_out='0x'+'b'.repeat(64);await notify();
+ assert.equal((await download(half.id)).status,200);assert.equal(mails,4);
 });

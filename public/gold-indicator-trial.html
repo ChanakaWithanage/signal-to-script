@@ -19,20 +19,31 @@ article button{width:100%;margin-bottom:12px}dialog{background:#122028;color:whi
 <form id="request" method="post" action="/api/gold-indicator"><input id="email" name="email" autocomplete="email" placeholder="you@example.com" type="email" maxlength="254" required><button>Request free trial</button></form>
 <div id="status" role="status"></div></div>
 <img src="/images/gold-breakout-15m-chart.webp" alt="Gold Breakout indicator on a 15-minute chart"></header>
-<h2 id="plans">Buy the indicator</h2><p>Choose your access period. Support will confirm payment and email your script. VIP signal membership is separate.</p>
+<h2 id="plans">Buy the indicator</h2><p>Choose your access period. Your download unlocks automatically after payment confirmation. Weekly access lasts 7 days and monthly access lasts 30 days. VIP signal membership is separate.</p>
+<aside id="receipt" style="display:none"><div id="progress" role="status"></div><a class="action" id="download" hidden>Download indicator</a><a id="resume" rel="noreferrer" target="_blank" hidden>Open payment page ↗</a></aside>
 <section>
-<article id="weekly"><small>WEEKLY</small><strong>$4.99</strong><button type="button" data-plan="weekly">Pay by card ↗</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20weekly%20-%20USD%204.99">Contact support</a></article>
-<article id="monthly"><small>MONTHLY</small><strong>$14.99</strong><button type="button" data-plan="monthly">Pay by card ↗</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20monthly%20-%20USD%2014.99">Contact support</a></article>
-<article id="lifetime"><small>LIFETIME</small><strong>$144.99</strong><button type="button" data-plan="lifetime">Pay by card ↗</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20lifetime%20-%20USD%20144.99">Contact support</a></article>
-</section><p>Pay through Smart Card2Crypto or contact support. Provider fees and minimums may vary.</p>
+<article id="weekly"><small>WEEKLY</small><strong>$4.99</strong><button type="button" data-plan="weekly">Choose payment</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20weekly%20-%20USD%204.99">Contact support</a></article>
+<article id="monthly"><small>MONTHLY</small><strong>$14.99</strong><button type="button" data-plan="monthly">Choose payment</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20monthly%20-%20USD%2014.99">Contact support</a></article>
+<article id="lifetime"><small>LIFETIME</small><strong>$144.99</strong><button type="button" data-plan="lifetime">Choose payment</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20lifetime%20-%20USD%20144.99">Contact support</a></article>
+</section><p>Choose a payment provider or contact support. Provider fees and minimums may vary.</p>
 <aside><div><h2>Prefer to copy our trades?</h2><p>Review our Bybit profile and choose your copy settings.</p></div><a href="/copy" class="action">Copy on Bybit ↗</a></aside>
 <footer>Trial requests and payment help · <a id="help" href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%20trial">support@signaltoscript.com</a></footer>
 </main>
 <dialog aria-labelledby="purchase"><h2 id="purchase"></h2>
-<p>Use the email where you’d like to receive the indicator. We’ll share it with Card2Crypto for checkout and send your script after we verify payment.</p>
+<p>Use the email where you’d like to receive the indicator. We’ll share it with Card2Crypto for checkout and email you a download link. Return here after payment for automatic download.</p>
 <form id="card" method="post" action="/api/gold-card">
 <label for="buyer">Email for delivery</label><input name="buyer" id="buyer" type="email" autocomplete="email" maxlength="254" required>
-<button id="pay">Continue to Card2Crypto ↗</button>
+<label for="provider">Payment method</label>
+<select id="provider" style="font:inherit;width:100%;padding:12px;border-radius:9px">
+<option value="stripe">Card · Stripe Link (US/EU)</option>
+<option value="creditcard">Card · Stix</option>
+<option value="applepay">Apple Pay</option>
+<option value="googlepay">Google Pay</option>
+<option value="coinbase">Coinbase Pay</option>
+<option value="hosted">Smart checkout · Other options</option>
+</select>
+<small style="letter-spacing:0">Options vary by country. Check the total and fees before paying.</small>
+<button id="pay">Continue to payment ↗</button>
 <button type="button" style="background:transparent;color:white" id="cancel">Cancel</button>
 <div id="feedback" role="status"></div>
 </form></dialog><script>
@@ -56,27 +67,76 @@ const dialog=document.querySelector('dialog'),card=document.querySelector('#card
 let plan;
 document.querySelectorAll('[data-plan]').forEach(button=>button.onclick=()=>{
  plan=button.dataset.plan;
+ for(const opt of card.elements.provider.options){
+  opt.disabled=opt.hidden=plan==='weekly'&&['creditcard','applepay','googlepay'].includes(opt.value);
+ }
+ card.elements.provider.value=plan==='weekly'?'stripe':'creditcard';
  document.querySelector('#purchase').textContent='Gold Breakout · '+plan+' · '+button.parentNode.querySelector('strong').textContent;
  feedback.textContent='';
  card.elements.buyer.value=form.elements.email.value;
  dialog.showModal();
 });
 document.querySelector('#cancel').onclick=()=>dialog.close();
-let pending;
+let pending,timer;
+const receipt=document.querySelector('#receipt'),progress=document.querySelector('#progress'),dl=document.querySelector('#download'),resume=document.querySelector('#resume');
+let current;
+function watch(id){
+ current=id;
+ clearTimeout(timer);
+ receipt.style.display='flex';
+ dl.hidden=true;
+ progress.textContent='Waiting for payment. Return to this tab after checkout.';
+ const start=Date.now();
+ async function check(){
+  if(id!==current)return;
+  try{
+   const r=await fetch('/api/gold-card?status='+id,{cache:'no-store'});
+   const data=await r.json();
+   if(id!==current)return;
+   if(data.status==='paid'){
+    progress.textContent='Payment confirmed. Your indicator is ready.';
+    resume.hidden=true;
+    dl.href='/api/gold-card?download='+id;
+    dl.hidden=false;
+    if(sessionStorage.getItem('delivered')!==id){
+     sessionStorage.setItem('delivered',id);
+     dl.click();
+    }
+    return;
+   }
+   if(data.status==='expired'||data.status==='short'){
+    resume.hidden=true;
+    progress.textContent=data.status==='expired'?'Access has expired.':'Payment below the required amount. Contact support before paying again.';
+    return;
+   }
+  }catch{}
+  if(Date.now()-start<1800000)timer=setTimeout(check,10000);
+  else progress.textContent='Still pending. Refresh to check again or email support.';
+ }
+ check();
+}
+try{const saved=sessionStorage.getItem('goldOrder');if(saved&&/^[a-f0-9-]{36}$/.test(saved))watch(saved)}catch{}
 dialog.onclose=()=>pending?.abort();
 card.onsubmit=async event=>{
  event.preventDefault();
  if(pay.disabled)return;
+ const tab=window.open('about:blank','_blank');
+ if(tab)tab.opener=null;
  pending=new AbortController();
  feedback.textContent='Preparing your checkout…';
  pay.disabled=true;
  try{
-  const r=await fetch('/api/gold-card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan,email:card.elements.buyer.value}),signal:pending.signal});
+  const r=await fetch('/api/gold-card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan,provider:card.elements.provider.value,email:card.elements.buyer.value}),signal:pending.signal});
   const data=await r.json();
-  if(!r.ok){feedback.textContent=data.error||'Please contact support.';return}
+  if(!r.ok){tab?.close();feedback.textContent=data.error||'Please contact support.';return}
   if(new URL(data.url).origin!=='https://pay.card2crypto.org')throw Error();
-  if(dialog.open)location.assign(data.url);
- }catch{feedback.textContent='Unable to start checkout. Please contact support.'}
+  if(!dialog.open){tab?.close();return}
+  try{sessionStorage.setItem('goldOrder',data.id)}catch{}
+  resume.href=data.url;resume.hidden=false;
+  dialog.close();watch(data.id);receipt.scrollIntoView({block:'center'});
+  if(tab)tab.location.replace(data.url);
+  else progress.textContent='Open the payment page below, then return here to download.';
+ }catch{tab?.close();feedback.textContent='Unable to start checkout. Please contact support.'}
  finally{pay.disabled=false}
 };
 </script></body></html>
