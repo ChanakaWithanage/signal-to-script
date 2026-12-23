@@ -25,7 +25,7 @@ export async function onRequestPost({request,env}){
   const api=new URL('https://api.card2crypto.org/control/wallet.php');
   api.search=new URLSearchParams({address:wallet,callback});
   stage='gateway';
-  const res=await fetch(api.href,{headers:{Accept:'application/json','User-Agent':'SignalToScript/1.0 (+https://signaltoscript.com)'},redirect:'error',signal:AbortSignal.timeout(15000)});
+  const res=await fetch(api.href,{headers:{Accept:'application/json','User-Agent':'SignalToScript/1.0 (+https://signaltoscript.com)'},redirect:'manual'});
   stage='gateway-'+res.status;
   if(!res.ok)throw Error();
   const account=await res.json();
@@ -36,7 +36,8 @@ export async function onRequestPost({request,env}){
   url.search=new URLSearchParams({address:decodeURIComponent(account.address_in),amount:prices[plan],provider:'hosted',email,currency:'USD'});
   await db.prepare("UPDATE gold_card_orders SET status='checkout',tracking=?,polygon_address=? WHERE id=?").bind(account.address_in,account.polygon_address_in,id).run();
   return reply({url:url.href,id});
- }catch{
+ }catch(err){
+  if(stage==='gateway')stage+='-'+err.name;
   try{await db.prepare("UPDATE gold_card_orders SET status='failed' WHERE id=?").bind(id).run()}catch{}
   return unavailable(stage);
  }
