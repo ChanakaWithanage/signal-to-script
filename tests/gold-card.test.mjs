@@ -22,7 +22,7 @@ test('Gold purchase, callback verification, automatic delivery and expiry',async
  assert.equal((await start('fake')).status,400);
  assert.equal((await start('weekly','applepay')).status,400);
  let n=0;
- for(const [plan,amount,provider] of [['weekly','4.99','stripe'],['monthly','14.99','creditcard'],['lifetime','144.99','hosted']]){
+ for(const [plan,amount,provider] of [['weekly','6.99','stripe'],['monthly','14.99','creditcard'],['lifetime','144.99','hosted']]){
   const data=await (await start(plan,provider)).json(),link=new URL(data.url);
   assert.equal(link.pathname,provider==='hosted'?'/pay.php':'/process-payment.php');
   assert.deepEqual(Object.fromEntries(link.searchParams),{address:'abc+/=',amount,provider,email:'test+1@example.com',currency:'USD'});
@@ -49,10 +49,20 @@ test('Gold purchase, callback verification, automatic delivery and expiry',async
  const duplicate=await (await start('weekly')).json();await notify();
  assert.equal((await download(duplicate.id)).status,403);
  const short=await (await start('weekly')).json();
- info.value_coin='2.494999';info.txid_out='0x'+'a'.repeat(64);await notify();
+ info.value_coin='3.494999';info.txid_out='0x'+'a'.repeat(64);await notify();
  assert.equal((await download(short.id)).status,403);
  assert.equal(mails,3);
  const half=await (await start('weekly')).json();
- info.value_coin='2.495';info.txid_out='0x'+'b'.repeat(64);await notify();
+ info.value_coin='3.495';info.txid_out='0x'+'b'.repeat(64);await notify();
  assert.equal((await download(half.id)).status,200);assert.equal(mails,4);
+
+ const events=db.prepare('SELECT * FROM gold_funnel_events ORDER BY event_id').all();
+ for(const stage of ['gateway_requested','checkout_ready','callback_received','payment_short','payment_confirmed','download_served','download_denied','email_accepted','duplicate_or_already_paid']){
+  assert.ok(events.some(e=>e.stage===stage),stage);
+ }
+ assert.equal(new Set(events.filter(e=>e.order_id===half.id).map(e=>e.attempt_id)).size,1);
+ assert.doesNotMatch(JSON.stringify(events),/test\+1@example|secret\+|pay.card2crypto/);
+ const view=db.prepare('SELECT * FROM gold_funnel_attempts WHERE paid=1').all();
+ assert.equal(view.length,4);
+ assert.ok(view.every(r=>r.downloads>0));
 });

@@ -31,7 +31,7 @@
    '<p class="sts-trial-description">Request a free trial by email.</p>',
    '<p class="sts-trial-marketing"><strong>+$1,783.94 net profit</strong> in the Gold Breakout 15M backtest on $10,000 starting capital, Aug 3–Nov 11, 2026.</p>',
    '<a class="sts-trial-primary" href="'+OFFER_URL+'">Request free trial</a>',
-   '<p class="sts-trial-assurance"><a style="color:#dfaa41;font-weight:650" href="https://signaltoscript.com/gold-indicator-trial#plans">Buy indicator from $4.99/week</a> &nbsp; <a style="color:#dfaa41;font-weight:650" href="https://signaltoscript.com/copy" target="_blank" rel="noopener">Copy our trades on Bybit ↗</a>and select Add to chart.</p>',
+   '<p class="sts-trial-assurance"><a style="color:#dfaa41;font-weight:650" href="https://signaltoscript.com/gold-indicator-trial#plans">Buy indicator from $6.99/week</a> &nbsp; <a style="color:#dfaa41;font-weight:650" href="https://signaltoscript.com/copy" target="_blank" rel="noopener">Copy our trades on Bybit ↗</a>and select Add to chart.</p>',
    '<a class="sts-trial-telegram" href="https://t.me/goldfreesignalroom" target="_blank" rel="noopener noreferrer">Join Free Telegram Signals</a>',
    '<small class="sts-trial-footnote">Free signals arrive 30 minutes later.</small>',
    '<button type="button" class="sts-trial-later">Keep browsing</button>'

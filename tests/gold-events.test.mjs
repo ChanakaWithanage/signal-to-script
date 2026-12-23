@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {onRequestPost as browser} from '../functions/api/gold-event.js';
+import {onRequestPost as trial} from '../functions/api/gold-indicator.js';
+test('Client actions are isolated from payment state and trial failures remain observable',async()=>{
+ const db=new DatabaseSync(':memory:');
+ const env={DB:{prepare(sql){return {run:()=>db.exec(sql),bind:(...p)=>({run:()=>({meta:db.prepare(sql).run(...p)})})}}}};
+ const attemptId=crypto.randomUUID(),sessionId=crypto.randomUUID();
+ const call=(api,body)=>api({env,request:new Request('https://signaltoscript.com/api/test',{method:'POST',headers:{Origin:'https://signaltoscript.com','User-Agent':'iPhone','Content-Type':'application/json'},body:JSON.stringify({attemptId,sessionId,...body})})});
+ assert.equal((await call(browser,{stage:'payment_confirmed',plan:'weekly'})).status,400);
+ assert.equal((await call(browser,{stage:'plan_selected',plan:'weekly',email:'secret@example.com',provider:'creditcard'})).status,204);
+ const row=db.prepare('SELECT * FROM gold_funnel_attempts').get();
+ assert.equal(row.usd,'6.99');assert.equal(row.device,'mobile');assert.equal(row.paid,0);
+ assert.equal((await call(trial,{email:'invalid',attemptId:crypto.randomUUID()})).status,400);
+ const email='secret@example.com';
+ assert.equal((await call(trial,{email,attemptId:crypto.randomUUID()})).status,503);
+ assert.equal((await call(trial,{email,attemptId:crypto.randomUUID()})).status,429);
+ const events=db.prepare('SELECT * FROM gold_funnel_events').all();
+ for(const stage of ['trial_invalid_email','trial_saved','trial_email_failed','trial_rate_limited'])assert.ok(events.some(e=>e.stage===stage));
+ assert.ok(!JSON.stringify(events).includes(email));
+});

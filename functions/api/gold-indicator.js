@@ -1,3 +1,4 @@
+import {logger} from '../_lib/gold-events.js';
 import {sendEmail} from '../_lib/gold-trial.js';
 
 const SUPPORT = 'Your trial has ended. Contact support@signaltoscript.com to request an extension or buy lifetime access at https://signaltoscript.com/gold-indicator-trial#plans. Follow free Gold alerts on Telegram: https://t.me/goldfreesignalroom (30-minute delay).';
@@ -84,20 +85,23 @@ export async function onRequestPost({request,env}){
  if(origin && origin!==new URL(request.url).origin)return reply({},403);
  if(!request.headers.get('Content-Type')?.startsWith('application/json'))return reply({},415);
  const data=await request.json().catch(()=>null);
- const email=typeof data?.email==='string'?data.email.trim().toLowerCase():'';
- if(email.length>254||!/^[^\s@<>]{1,64}@[^\s@<>]+\.[a-z]{2,63}$/.test(email))return reply({error:'Enter a valid email address.'},400);
  const db=env.DB,id=crypto.randomUUID();
+ const log=logger(env,'trial',{request,body:data,trialId:id});
+ await log('trial_submitted');
+ const email=typeof data?.email==='string'?data.email.trim().toLowerCase():'';
+ if(email.length>254||!/^[^\s@<>]{1,64}@[^\s@<>]+\.[a-z]{2,63}$/.test(email)){await log('trial_invalid_email');return reply({error:'Enter a valid email address.'},400);}
  try{
   await db.prepare("CREATE TABLE IF NOT EXISTS gold_trial_requests(id TEXT PRIMARY KEY,email TEXT NOT NULL,created_at_utc TEXT DEFAULT CURRENT_TIMESTAMP,country TEXT,status TEXT NOT NULL)").run();
   const result=await db.prepare("INSERT INTO gold_trial_requests(id,email,country,status) SELECT ?,?,?,'pending' WHERE NOT EXISTS (SELECT 1 FROM gold_trial_requests WHERE email=? AND created_at_utc>datetime('now','-5 minutes')) AND (SELECT COUNT(*) FROM gold_trial_requests WHERE created_at_utc>datetime('now','-1 minute'))<20").bind(id,email,request.cf?.country||null,email).run();
-  if(!result.meta.changes)return reply({error:'Please wait a few minutes before trying again.'},429);
+  if(!result.meta.changes){await log('trial_rate_limited');return reply({error:'Please wait a few minutes before trying again.'},429);}
+  await log('trial_saved');
   let sent=false;
   try{
    await sendEmail(env,{to:'support@signaltoscript.com',subject:'Gold Breakout 15M — free trial request',text:'Please contact '+email+' to arrange a free Gold Breakout 15M indicator trial.\nRequest '+id});
-   sent=true;
-  }finally{
+   sent=true;await log('trial_email_accepted');
+  }catch(err){await log('trial_email_failed');throw err}finally{
    await db.prepare('UPDATE gold_trial_requests SET status=? WHERE id=?').bind(sent?'sent':'failed',id).run();
   }
   return reply({ok:true});
- }catch{return reply({error:'Email delivery unavailable. Please send your request using the email link below.'},503)}
+ }catch{await log('trial_failed');return reply({error:'Email delivery unavailable. Please send your request using the email link below.'},503)}
 }
