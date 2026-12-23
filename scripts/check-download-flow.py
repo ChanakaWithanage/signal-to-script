@@ -77,9 +77,9 @@ print("One guest download and unlimited Google access remain for the free script
 # Gold strategy conversion placement and source wiring.
 gold = (public/"articles/gold-breakout-15m-strategy.html").read_text(encoding="utf-8")
 assert gold.index('class="gold-lead-image"') < gold.index('id="download"') < gold.index("What makes this breakout"), "Early download CTA should immediately follow hero chart"
-assert gold.count('href="/api/gold-indicator"') >= 2
-assert gold.count("Download the free indicator") >= 2
-assert "10 days" not in gold and "5 days without email" in gold and "before buying" not in gold
+assert gold.count('href="/gold-indicator-trial"') >= 2
+assert gold.count("Request free trial") >= 2
+assert "10 days" not in gold and "free trial by email" in gold and "before buying" not in gold
 assert "2026" in gold and "59.7%" in gold and "1.893" in gold
 assert "'gold-breakout-15m':'Gold Breakout 15M Strategy'" not in site
 assert 'href="/checkout.html?script=gold-breakout-15m"' not in gold

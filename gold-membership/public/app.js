@@ -160,7 +160,7 @@ function updateAccess(member,email,expiry){
  $('member-first').hidden=!state.member;
  $('hero-title').innerHTML=state.member
   ?'Your Gold dashboard. <em>Real-time alerts are active.</em>'
-  :'Try the Gold Breakout indicator <em>free for 5 days without email.</em>';
+  :'Try the Gold Breakout indicator <em>with a free trial.</em>';
  document.querySelector('.hero-copy>p').textContent=state.member
   ?'Your Gold strategy results and real-time BUY, SELL and EXIT alerts are here. Review your historical dollar profit, trade history, and latest signals in one place.'
   :'See the overnight range, the first breakout and the stop-loss on your own 15-minute gold chart.';
@@ -412,7 +412,7 @@ function wire(){
  }));
  const trialDialog=$('indicator-dialog');
  let downloaded=false;
- document.querySelectorAll('a[href="https://signaltoscript.com/api/gold-indicator"]').forEach(link=>{
+ document.querySelectorAll('a[href="https://signaltoscript.com/gold-indicator-trial"]').forEach(link=>{
   link.addEventListener('click',()=>{downloaded=true;if(trialDialog.open)trialDialog.close()});
  });
  function inviteToTrial(){

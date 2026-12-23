@@ -24,7 +24,7 @@ test('Pricing is shown on both dashboard and dedicated page, with valid plan lin
   assert.ok(crypto.includes('<option value="'+id+'">'+plan.label+' · '+plan.days+' days · '+money(plan.priceCents)),
    id+' crypto price differs from server pricing');
  }
- for(const html of [index,pricing,home,popup]) assert.ok(html.includes("/api/gold-indicator"));
+ for(const html of [index,pricing,home,popup]) assert.ok(html.includes("/gold-indicator-trial"));
  assert.match(css,/grid-template-columns:1fr/);
  for(const html of [index,pricing,home,popup]){
   assert.ok(html.includes('+$1,783.94 net profit'));

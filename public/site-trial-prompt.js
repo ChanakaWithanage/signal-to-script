@@ -3,7 +3,7 @@
  'use strict';
  if(window.__stsGlobalGoldOffer)return;
  window.__stsGlobalGoldOffer=true;
- const OFFER_URL='/api/gold-indicator';
+ const OFFER_URL='/gold-indicator-trial';
  const FIRST_PROMPT_MS=30000;
  const REPEAT_PROMPT_MS=120000;
  const NEXT_DUE_KEY='sts_gold_room_offer_next_due_v3';
@@ -28,10 +28,10 @@
    '<button type="button" class="sts-trial-close" aria-label="Close free indicator offer">×</button>',
    '<span class="sts-trial-kicker">GOLD BREAKOUT 15M</span>',
    '<h2 id="sts-trial-offer-title">Try the Gold Breakout indicator free.</h2>',
-   '<p class="sts-trial-description">Get 5 days without email.</p>',
+   '<p class="sts-trial-description">Request a free trial by email.</p>',
    '<p class="sts-trial-marketing"><strong>+$1,783.94 net profit</strong> in the Gold Breakout 15M backtest on $10,000 starting capital, Aug 3–Nov 11, 2026.</p>',
-   '<a class="sts-trial-primary" href="'+OFFER_URL+'">Download the free indicator</a>',
-   '<p class="sts-trial-assurance">Paste the script into Pine Editor on a 15-minute gold chart and select Add to chart.</p>',
+   '<a class="sts-trial-primary" href="'+OFFER_URL+'">Request free trial</a>',
+   '<p class="sts-trial-assurance"><a style="color:#dfaa41;font-weight:650" href="https://signaltoscript.com/gold-indicator-trial#plans">Buy indicator from $4.99/week</a> &nbsp; <a style="color:#dfaa41;font-weight:650" href="https://signaltoscript.com/copy" target="_blank" rel="noopener">Copy our trades on Bybit ↗</a>and select Add to chart.</p>',
    '<a class="sts-trial-telegram" href="https://t.me/goldfreesignalroom" target="_blank" rel="noopener noreferrer">Join Free Telegram Signals</a>',
    '<small class="sts-trial-footnote">Free signals arrive 30 minutes later.</small>',
    '<button type="button" class="sts-trial-later">Keep browsing</button>'

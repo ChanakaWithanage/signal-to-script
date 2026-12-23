@@ -43,8 +43,8 @@ test('Gold Room promotion opens at 30 seconds and repeats two minutes after dism
  h.tick(29);assert.equal(h.dialogs.length,0);
  h.tick(1);assert.equal(h.dialogs.length,1);
  assert.equal(h.last().open,true);
- assert.match(h.last().innerHTML,/5 days without email/i);
- assert.ok(h.last().innerHTML.includes('href="/api/gold-indicator"'));
+ assert.match(h.last().innerHTML,/free trial by email/i);
+ assert.ok(h.last().innerHTML.includes('href="/gold-indicator-trial"'));
  assert.match(h.last().innerHTML,/\+\$1,783\.94 net profit.*Gold Breakout 15M backtest/);
  assert.doesNotMatch(h.last().innerHTML,/TradingView|Strategy Tester/);
  assert.match(h.last().innerHTML,/https:\/\/t\.me\/goldfreesignalroom[^>]*>Join Free Telegram Signals/);

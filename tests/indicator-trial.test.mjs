@@ -5,7 +5,6 @@ import * as gold from '../functions/api/gold-indicator.js';
 import * as supertrend from '../functions/api/supertrend-indicator.js';
 
 const trials = [
- {name:'gold', api:gold, filename:'Gold-Breakout-15M-Trial.pine', title:'Gold Breakout 15M'},
  {name:'supertrend', api:supertrend, filename:'Supertrend-DEMA-Trial.pine', title:'Supertrend + DEMA Trial'},
 ];
 
@@ -82,3 +81,18 @@ for (const {name,api,filename,title} of trials) {
   db.close();
  });
 }
+test('Gold requires an emailed request and keeps a delivery record',async t=>{
+ const url='https://signaltoscript.com/api/gold-indicator';
+ assert.equal(gold.onRequestGet({request:new Request(url)}).status,303);
+ const db=new DatabaseSync(':memory:');
+ const env={DB:{prepare(sql){return {run:()=>db.exec(sql),bind:(...p)=>({run:()=>({meta:db.prepare(sql).run(...p)})})}}},RESEND_API_KEY:'test',TRIAL_EMAIL_FROM:'support@signaltoscript.com'};
+ const submit=email=>gold.onRequestPost({env,request:new Request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})})});
+ assert.equal((await submit('bad')).status,400);
+ const mock=t.mock.method(globalThis,'fetch',async()=>new Response('ok'));
+ assert.equal((await submit('trial@example.com')).status,200);
+ assert.deepEqual(JSON.parse(mock.mock.calls[0].arguments[1].body).to,['support@signaltoscript.com']);
+ assert.equal((await submit('trial@example.com')).status,429);
+ delete env.RESEND_API_KEY;
+ assert.equal((await submit('fail@example.com')).status,503);
+ assert.deepEqual(db.prepare('select status from gold_trial_requests').all().map(r=>r.status),['sent','failed']);
+});
