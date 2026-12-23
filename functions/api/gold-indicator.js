@@ -76,15 +76,7 @@ alertcondition(exitSignal, "Gold EXIT", "Gold Breakout 15M EXIT")
 
 const headers={'Cache-Control':'no-store'};
 const reply=(data,status=200)=>Response.json(data,{status,headers});
-export function onRequestGet({request,env={}}){
- if(new URL(request.url).searchParams.has('plans')){
-  const links={};
-  for(const plan of ['weekly','monthly','lifetime']){
-   const value=env['GOLD_CARD2CRYPTO_'+plan.toUpperCase()];
-   if(value && URL.canParse(value) && new URL(value).protocol==='https:')links[plan]=value;
-  }
-  return reply(links);
- }
+export function onRequestGet(){
  return new Response(null,{status:303,headers:{...headers,Location:'/gold-indicator-trial'}});
 }
 export async function onRequestPost({request,env}){

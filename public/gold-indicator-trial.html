@@ -10,6 +10,7 @@ img{width:100%;border-radius:14px}small{font-weight:700;letter-spacing:.12em;col
 input,button,.action{font:inherit;border-radius:9px;padding:12px;border:1px solid #425760}input{background:#091116;color:white;flex:1;min-width:0;width:100%}button,.action{cursor:pointer;background:#f6c777;color:#151b21;font-weight:700;border:0;text-decoration:none;text-align:center}
 section{grid-template-columns:repeat(3,1fr)}article,aside{border:1px solid #344750;padding:22px;border-radius:16px;background:#122028}article:nth-child(2){border-color:#dfb36a}strong{display:block;font-size:32px;margin:6px 0 16px}article a{display:block}aside{margin:24px 0}aside p{margin:0}#status{color:#ffe1a6}footer{font-size:14px}
 @media(max-width:760px){header,section{grid-template-columns:1fr}header{margin-top:32px}form{display:grid;grid-template-columns:1fr}img{max-height:210px;object-fit:cover}}
+article button{width:100%;margin-bottom:12px}dialog{background:#122028;color:white;border:1px solid #526673;border-radius:18px;padding:24px;width:min(440px,94%)}dialog::backdrop{background:#02090dcc}dialog form{display:grid}dialog button:disabled{opacity:.6}dialog a{overflow-wrap:anywhere}
 </style></head>
 <body><main><nav><a href="/">SignalToScript</a><a href="/gold-challenge">See live trade results ↗</a><a href="/join.html">Sign in</a></nav>
 <header><div><small>TRADINGVIEW · XAUUSD</small><h1>Gold Breakout 15M</h1>
@@ -20,13 +21,21 @@ section{grid-template-columns:repeat(3,1fr)}article,aside{border:1px solid #3447
 <img src="/images/gold-breakout-15m-chart.webp" alt="Gold Breakout indicator on a 15-minute chart"></header>
 <h2 id="plans">Buy the indicator</h2><p>Choose your access period. Support will confirm payment and email your script. VIP signal membership is separate.</p>
 <section>
-<article id="weekly"><small>WEEKLY</small><strong>$4.99</strong><a class="action" href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20weekly%20-%20USD%204.99">Buy weekly access</a></article>
-<article id="monthly"><small>MONTHLY</small><strong>$14.99</strong><a class="action" href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20monthly%20-%20USD%2014.99">Buy monthly access</a></article>
-<article id="lifetime"><small>LIFETIME</small><strong>$144.99</strong><a class="action" href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20lifetime%20-%20USD%20144.99">Buy lifetime access</a></article>
-</section><p>Each Buy button opens an email to support for payment instructions.</p>
+<article id="weekly"><small>WEEKLY</small><strong>$4.99</strong><button type="button" data-plan="weekly">Pay by card ↗</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20weekly%20-%20USD%204.99">Contact support</a></article>
+<article id="monthly"><small>MONTHLY</small><strong>$14.99</strong><button type="button" data-plan="monthly">Pay by card ↗</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20monthly%20-%20USD%2014.99">Contact support</a></article>
+<article id="lifetime"><small>LIFETIME</small><strong>$144.99</strong><button type="button" data-plan="lifetime">Pay by card ↗</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%2015M%20lifetime%20-%20USD%20144.99">Contact support</a></article>
+</section><p>Pay through Smart Card2Crypto or contact support. Provider fees and minimums may vary.</p>
 <aside><div><h2>Prefer to copy our trades?</h2><p>Review our Bybit profile and choose your copy settings.</p></div><a href="/copy" class="action">Copy on Bybit ↗</a></aside>
 <footer>Trial requests and payment help · <a id="help" href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%20trial">support@signaltoscript.com</a></footer>
-</main><script>
+</main>
+<dialog aria-labelledby="purchase"><h2 id="purchase"></h2>
+<p>Use the email where you’d like to receive the indicator. We’ll share it with Card2Crypto for checkout and send your script after we verify payment.</p>
+<form id="card" method="post" action="/api/gold-card">
+<label for="buyer">Email for delivery</label><input name="buyer" id="buyer" type="email" autocomplete="email" maxlength="254" required>
+<button id="pay">Continue to Card2Crypto ↗</button>
+<button type="button" style="background:transparent;color:white" id="cancel">Cancel</button>
+<div id="feedback" role="status"></div>
+</form></dialog><script>
 const form=document.querySelector('form'),message=document.querySelector('#status');
 form.onsubmit=async event=>{
  event.preventDefault();
@@ -43,12 +52,31 @@ form.onsubmit=async event=>{
   message.textContent='Request received. We’ll contact you at '+email+' with your trial details.';
  }catch{message.textContent='Could not confirm delivery. Please email support below.'}finally{button.disabled=false}
 };
-fetch('/api/gold-indicator?plans').then(r=>r.json()).then(links=>{
- for(const plan of ['weekly','monthly','lifetime']){
-  if(!links[plan])continue;
-  const a=document.createElement('a');
-  a.href=links[plan];a.textContent='Pay with Card2Crypto ↗';a.style.marginTop='14px';
-  document.getElementById(plan).append(a);
- }
-}).catch(()=>{});
+const dialog=document.querySelector('dialog'),card=document.querySelector('#card'),feedback=document.querySelector('#feedback'),pay=document.querySelector('#pay');
+let plan;
+document.querySelectorAll('[data-plan]').forEach(button=>button.onclick=()=>{
+ plan=button.dataset.plan;
+ document.querySelector('#purchase').textContent='Gold Breakout · '+plan+' · '+button.parentNode.querySelector('strong').textContent;
+ feedback.textContent='';
+ card.elements.buyer.value=form.elements.email.value;
+ dialog.showModal();
+});
+document.querySelector('#cancel').onclick=()=>dialog.close();
+let pending;
+dialog.onclose=()=>pending?.abort();
+card.onsubmit=async event=>{
+ event.preventDefault();
+ if(pay.disabled)return;
+ pending=new AbortController();
+ feedback.textContent='Preparing your checkout…';
+ pay.disabled=true;
+ try{
+  const r=await fetch('/api/gold-card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan,email:card.elements.buyer.value}),signal:pending.signal});
+  const data=await r.json();
+  if(!r.ok){feedback.textContent=data.error||'Please contact support.';return}
+  if(new URL(data.url).origin!=='https://pay.card2crypto.org')throw Error();
+  if(dialog.open)location.assign(data.url);
+ }catch{feedback.textContent='Unable to start checkout. Please contact support.'}
+ finally{pay.disabled=false}
+};
 </script></body></html>
