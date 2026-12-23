@@ -252,6 +252,18 @@
       "exit": 3618.25,
       "net": 45.72,
       "swap": 0
+    },
+    {
+      "id": 23,
+      "brokerId": "207056029",
+      "side": "Short",
+      "lots": 0.01,
+      "opened": "2026-12-22 06:30:40",
+      "closed": "2026-12-23",
+      "entry": 3597.62,
+      "exit": 3604.88,
+      "net": -7.03,
+      "swap": null
     }
   ],
   "updates": [
@@ -309,19 +321,11 @@
       "title": "OPEN · SELL XAUUSD at 3597.62",
       "message": "0.01 lot of XAUUSD+ opened 22 Dec 2026 at 06:30:40 MT5. Take profit 3455.00 · Stop loss 3631.00. Realized balance $775.92.",
       "published": "2026-12-22T08:09:00Z"
+    },
+    {
+      "title": "CLOSED · SELL at 3604.88 · −$7.03",
+      "message": "Trade #23 closed on 23 Dec 2026. We exited the 0.01 lot XAUUSD+ short from 3597.62 at 3604.88 as bullish momentum returned. Net loss $7.03. Realized balance $768.89.",
+      "published": "2026-12-23T08:39:19Z"
     }
-  ],
-  "position": {
-    "id": "207056029",
-    "side": "SELL",
-    "symbol": "XAUUSD+",
-    "lots": 0.01,
-    "entry": 3597.62,
-    "sl": "3631.00",
-    "tp": "3455.00",
-    "opened": "2026-12-22 06:30:40",
-    "lastReportedPrice": 3592.61,
-    "lastReportedPnl": 5.01,
-    "reportedAt": "Snapshot time not provided"
-  }
+  ]
 }

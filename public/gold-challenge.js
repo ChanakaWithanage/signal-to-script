@@ -66,7 +66,7 @@ function renderRows(){
   }
   for(const t of selected()){
     const row = body.insertRow()
-    const cells = ['#'+t.id+' '+t.side,t.lots,t.entry.toFixed(2),t.exit.toFixed(2),signed(t.swap),
+    const cells = ['#'+t.id+' '+t.side,t.lots,t.entry.toFixed(2),t.exit.toFixed(2),t.swap == null ? '—' : signed(t.swap),
       t.order?.replace(/^(TP|SL)/,'$1 ') || '—',signed(t.net),money(t.balance)]
     cells.forEach((value,i)=>{
       const cell = row.insertCell()
