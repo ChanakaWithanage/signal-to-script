@@ -351,6 +351,24 @@
       "title": "CLOSED · SELL at 3615.19 · −$32.59",
       "message": "Trade #24 closed on 23 Dec 2026 at 22:17:28 MT5. The 0.01 lot XAUUSD+ short from 3582.66 hit its 3615.00 stop and filled at 3615.19. Net loss $32.59 including $0.06 in costs. Realized balance $736.30.",
       "published": "2026-12-24T02:33:27Z"
+    },
+    {
+      "title": "OPEN · BUY XAUUSD at 3638.01",
+      "message": "0.01 lot of XAUUSD+ opened 24 Dec 2026 at 06:19:00 MT5. Take profit 3684.00 · Stop loss 3605.00. Realized balance $736.30.",
+      "published": "2026-12-24T04:23:08Z"
     }
-  ]
+  ],
+  "position": {
+    "id": "207443065",
+    "side": "BUY",
+    "symbol": "XAUUSD+",
+    "lots": 0.01,
+    "entry": 3638.01,
+    "sl": "3605.00",
+    "tp": "3684.00",
+    "opened": "2026-12-24 06:19:00",
+    "lastReportedPrice": 3638.78,
+    "lastReportedPnl": 0.77,
+    "reportedAt": "Snapshot time not provided"
+  }
 }
