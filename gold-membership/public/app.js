@@ -140,7 +140,7 @@ function choosePlan(plan){
  if(radio)radio.checked=true;
  const info=PLAN_LABELS[plan];
  const msg=document.querySelector('.modal-selected-price');
- if(msg)msg.innerHTML='BLACK FRIDAY <b>60% OFF</b> · '+info.name+' plan: <b>'+info.price+'</b> / '+info.days+' days';
+ if(msg)msg.innerHTML='VIP <b>60% OFF</b> · '+info.name+' plan: <b>'+info.price+'</b> / '+info.days+' days';
 }
 function openDialog(mode='request'){
  choosePlan(state.selectedPlan);

@@ -1,7 +1,7 @@
 // One shared signup schedule for every page; load before other site UI handlers.
 (function(){
  const script=document.createElement('script');
- script.src='/site-trial-prompt.js?v=20261214-direct-gold';
+ script.src='/site-trial-prompt.js?v=20261225-offer';
  script.async=true;
  document.head.append(script);
 })();
@@ -53,7 +53,7 @@ dialog.innerHTML='<div class="gate-head"><span class="eyebrow">Free Pine Script 
   '<p class="gate-guest-note">One free guest download per browser. No sign-in needed.</p>'+
   '<p class="gate-feedback" role="status" aria-live="polite"></p>'+
   '<button type="button" class="btn gate-retry" hidden>Retry download</button>'+
-  '<div class="gate-selected"><strong>Black Friday lifetime pass</strong><p>Get Gold Breakout, Supertrend + DEMA and every future release. Includes help with integrations and testing.</p><a class="btn" href="/checkout.html">Get lifetime access from $4.99</a><small>$4.99 by manual request · $12.99 with crypto · Pay once</small></div>'+
+  '<div class="gate-selected"><strong>Script library lifetime pass</strong><p>Get Gold Breakout, Supertrend + DEMA and every future release. Includes help with integrations and testing.</p><a class="btn" href="/checkout.html">Get lifetime access from $4.99</a><small>$4.99 by manual request · $12.99 with crypto · Pay once</small></div>'+
   '<div class="gate-trust"><span>✓ Free, no credit card</span><span>✓ No marketing signup</span></div>'+
   '<div class="gate-privacy"><strong>Only your Google account ID and email are used for sign-in.</strong> We do not request access to Gmail, Google Drive, or trading accounts. <a href="/privacy.html">How we handle your data</a>.</div>'+
   '<p class="gate-help">Google button not loading? <a class="gate-full" href="/join.html">Open the sign-in page</a>.</p>';

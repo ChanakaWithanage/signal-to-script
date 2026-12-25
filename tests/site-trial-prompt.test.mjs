@@ -82,7 +82,7 @@ test('Every main-domain HTML page retains site.js; new offer does not call legac
   assert.match(html,/src="\/site\.js(?:\?v=[\w-]+)?"/,p);
  }
  const site=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
- assert.match(site,/site-trial-prompt\.js\?v=20261214-direct-gold/);
+ assert.match(site,/site-trial-prompt\.js\?v=20261225-offer/);
  assert.doesNotMatch(script,/\/api\/trial\//);
  assert.doesNotMatch(script,/Get my free/);
 });

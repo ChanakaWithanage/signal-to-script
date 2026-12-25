@@ -2,6 +2,12 @@ import {visitorMeta,utcTime,sriLankaTime} from './checkout-tracking.js';
 
 export const prices={weekly:'6.99',monthly:'14.99',lifetime:'144.99'};
 export const minimum={stripe:2,coinbase:2,creditcard:6,googlepay:10,applepay:10,hosted:0};
+const christmas={weekly:'2.79',monthly:'6.99',lifetime:'57.99'};
+export function offer(now=Date.now()){
+ const ends=Date.parse('2026-12-28T00:00:00+05:30');
+ const active=now>=Date.parse('2026-12-25T00:00:00+05:30')&&now<ends;
+ return {regular:prices,prices:active?christmas:prices,minimum,remaining:active?ends-now:0};
+}
 const initialized=new WeakMap();
 async function ensure(db){
  if(!initialized.has(db))initialized.set(db,(async()=>{
@@ -46,7 +52,7 @@ export function logger(env,flow,{request,body={},order,trialId,source='server'}=
     attempt_id,session_id,order_id,trial_id,plan,usd,provider,country,region,city,visitor_timezone,browser_timezone,device,entry_page,detail)
     VALUES(?,?,?,?,?,?,COALESCE(?,(SELECT attempt_id FROM gold_funnel_events WHERE order_id=? AND attempt_id IS NOT NULL ORDER BY event_id LIMIT 1)),?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
     .bind(ms,utcTime(ms),sriLankaTime(ms),flow,stage,source,attempt,order?.id??null,meta.sessionId,order?.id??null,
-     trialId??null,plan,order?.usd??prices[plan]??null,provider,meta.country,meta.region,meta.city,meta.timezone,timezone,device,page,detail).run();
+     trialId??null,plan,order?.usd??offer().prices[plan]??null,provider,meta.country,meta.region,meta.city,meta.timezone,timezone,device,page,detail).run();
    return true;
   }catch{console.error('Gold event write failed',stage);return false}
  };
