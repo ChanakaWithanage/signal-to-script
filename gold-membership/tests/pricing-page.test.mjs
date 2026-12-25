@@ -13,7 +13,8 @@ test('Pricing is shown on both dashboard and dedicated page, with valid plan lin
  for(const id of SALE_PLANS){
   const plan=GOLD_PLANS[id];
   for(const html of [index,pricing]){
-   assert.match(html,/BLACK FRIDAY/);
+   assert.doesNotMatch(html,/BLACK FRIDAY/i);
+   assert.match(html,/VIP/);
    assert.match(html,/60% OFF/);
    assert.ok(html.includes(money(plan.priceCents)),id+' sale price missing');
    assert.ok(html.includes('<del>'+money(plan.regularCents)+'</del>'),id+' crossed-out reference price missing');

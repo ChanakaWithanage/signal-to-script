@@ -1,3 +1,4 @@
+import {offer} from '../functions/_lib/gold-events.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -11,11 +12,13 @@ test('Client actions are isolated from payment state and trial failures remain o
  assert.equal((await call(browser,{stage:'payment_confirmed',plan:'weekly'})).status,400);
  assert.equal((await call(browser,{stage:'plan_selected',plan:'weekly',email:'secret@example.com',provider:'creditcard'})).status,204);
  const row=db.prepare('SELECT * FROM gold_funnel_attempts').get();
- assert.equal(row.usd,'6.99');assert.equal(row.device,'mobile');assert.equal(row.paid,0);
+ assert.equal(row.usd,offer().prices.weekly);assert.equal(row.device,'mobile');assert.equal(row.paid,0);
  assert.equal((await call(trial,{email:'invalid',attemptId:crypto.randomUUID()})).status,400);
  const email='secret@example.com';
  assert.equal((await call(trial,{email,attemptId:crypto.randomUUID()})).status,503);
  assert.equal((await call(trial,{email,attemptId:crypto.randomUUID()})).status,429);
+ assert.equal((await call(browser,{stage:'plans_viewed',attemptId:crypto.randomUUID()})).status,204);
+ assert.equal(db.prepare("SELECT flow FROM gold_funnel_events WHERE stage='plans_viewed'").get().flow,'visibility');
  const events=db.prepare('SELECT * FROM gold_funnel_events').all();
  for(const stage of ['trial_invalid_email','trial_saved','trial_email_failed','trial_rate_limited'])assert.ok(events.some(e=>e.stage===stage));
  assert.ok(!JSON.stringify(events).includes(email));

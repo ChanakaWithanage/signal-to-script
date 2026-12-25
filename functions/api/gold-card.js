@@ -2,7 +2,7 @@ import {indicator} from './gold-indicator.js';
 import {sendEmail} from '../_lib/gold-trial.js';
 
 const wallet='0xbf0Ee5FC3b8DD9A9CDff376a7d39b4C6C34Ad7F0';
-import {logger,prices,minimum} from '../_lib/gold-events.js';
+import {logger,offer,minimum} from '../_lib/gold-events.js';
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const unavailable=stage=>reply({stage,error:'Card checkout is unavailable. Please contact support for payment instructions.'},503);
 
@@ -10,10 +10,15 @@ export async function onRequestPost({request,env}){
  if(request.headers.get('Origin')!=='https://signaltoscript.com'||!request.headers.get('Content-Type')?.startsWith('application/json'))return reply({},403);
  const data=await request.json().catch(()=>null);
  const id=crypto.randomUUID(),key=crypto.randomUUID(),db=env.DB;
- const log=logger(env,'purchase',{request,body:data,order:{id,provider:data?.provider==null?'hosted':null}});
+ const {prices}=offer();
+ const log=logger(env,'purchase',{request,body:data,order:{id,usd:typeof data?.plan==='string'&&Object.hasOwn(prices,data.plan)?prices[data.plan]:null,provider:data?.provider==null?'hosted':null}});
  await log('checkout_submitted');
  const plan=data?.plan,email=typeof data?.email==='string'?data.email.trim().toLowerCase():'';
  if(typeof plan!=='string'||!Object.hasOwn(prices,plan)||email.length>254||!/^[-a-z0-9._+]+@[a-z0-9.-]+\.[a-z]{2,63}$/.test(email)){await log('invalid_input');return reply({error:'Check your plan and email address.'},400);}
+ if(data.quotedUsd!==undefined&&data.quotedUsd!==prices[plan]){
+  await log('price_changed');
+  return reply({error:'The price has changed. Refresh to review the current price before paying.'},409);
+ }
  const provider=data.provider??'hosted';
 
  if(typeof provider!=='string'||!Object.hasOwn(minimum,provider)||Number(prices[plan])<minimum[provider]){await log('invalid_provider');return reply({error:'Choose an available payment method.'},400);}
@@ -118,6 +123,7 @@ async function confirm(env,o,force,log){
 }
 export async function onRequestGet(ctx){
  const {request,env}=ctx,q=new URL(request.url).searchParams,db=env.DB;
+ if(q.get('offer')==='current')return reply(offer());
  const callback=q.has('order'),download=q.has('download');
  const key=callback?q.get('order'):download?q.get('download'):q.get('status');
  if(!validId(key))return reply({},400);
