@@ -9,7 +9,7 @@
  if(christmas()){
   const links=Array.from(document.querySelectorAll('a[href$="/gold-indicator-trial#plans"]'));
   const original=links.map(a=>a.textContent);
-  links.forEach(a=>a.textContent='Christmas sale · Up to 60% off →');
+  links.forEach(a=>{if(a.textContent.startsWith('Get the indicator')||a.textContent.startsWith('See indicator prices'))a.textContent='Christmas sale · Up to 60% off →'});
   const banner=document.createElement('a');
   banner.href=OFFER_URL+'#plans';
   banner.style.cssText='display:block;background:#103e36;color:#fff6da;text-align:center;padding:10px 16px;font:600 15px/1.5 system-ui;text-decoration:none';
