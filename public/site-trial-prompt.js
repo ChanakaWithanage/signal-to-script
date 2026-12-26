@@ -13,7 +13,7 @@
   banner.href=pricing?'#plans':OFFER_URL+'?src=ny_banner#plans';
   banner.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 22px;background:linear-gradient(110deg,#0c172a,#123f39);color:#fff;padding:9px 8px;font:600 14px/1.4 system-ui;text-decoration:none;text-align:center';
   banner.innerHTML='<span><b style="color:#87edc9">New Year’s offer</b> · Gold Breakout lifetime<br><del style="color:#bfccd7">$144.99</del> <b style="font-size:20px;color:#ffda88">$19.99</b> one time</span>'+
-   '<span><time role="timer" style="display:block;font:700 17px/1.5 monospace;letter-spacing:.03em"></time><span style="font-size:12px;color:#d2e5ed">Ends Dec 31 · 11:59 PM Sri Lanka</span></span>'+
+   '<span><time role="timer" style="display:block;font:700 17px/1.5 monospace;letter-spacing:.03em"></time><span style="font-size:12px;color:#d2e5ed">Ends Dec 31</span></span>'+
    '<span style="padding:8px 12px;border-radius:7px;background:#ffda88;color:#122132">Get lifetime →</span>';
   const clock=banner.querySelector('time');
   function tick(){
