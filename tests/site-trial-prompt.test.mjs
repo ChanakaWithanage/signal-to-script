@@ -9,7 +9,7 @@ function harness({path='/',storage=new Map(),startAt=100000}={}){
  const timers=[],dialogs=[],head=[],body=[];
  let now=startAt;
  const node=name=>({
-  name,open:false,innerHTML:'',children:new Map(),listeners:new Map(),
+  name,style:{},remove(){this.removed=true},open:false,innerHTML:'',children:new Map(),listeners:new Map(),
   setAttribute(){},addEventListener(type,fn){this.listeners.set(type,fn)},
   querySelector(selector){
    if(!this.children.has(selector))this.children.set(selector,node(selector));
@@ -20,7 +20,7 @@ function harness({path='/',storage=new Map(),startAt=100000}={}){
   close(){this.open=false;this.listeners.get('close')?.()}
  });
  const document={
-  head:{append(n){head.push(n)}},body:{append(n){body.push(n)}},visibilityState:'visible',
+  head:{append(n){head.push(n)}},body:{prepend(n){body.unshift(n)},append(n){body.push(n)}},visibilityState:'visible',
   createElement(tag){const n=node(tag);if(tag==='dialog')dialogs.push(n);return n},
   querySelectorAll(selector){return selector==='dialog[open]'?dialogs.filter(n=>n.open):[]}
  };
@@ -32,8 +32,8 @@ function harness({path='/',storage=new Map(),startAt=100000}={}){
  };
  class DateShim extends Date{static now(){return now}}
  vm.runInNewContext(script,{window,document,location,sessionStorage,Date:DateShim,
-  setInterval(fn,ms){timers.push({fn,ms})},Array,Number,String,console});
- return {timers,dialogs,head,storage,
+  clearInterval(t){t.fn=()=>{}},setInterval(fn,ms){const timer={fn,ms};timers.push(timer);return timer},Array,Number,String,console});
+ return {body,timers,dialogs,head,storage,
   tick(seconds){now+=seconds*1000;for(const t of timers)t.fn()},
   last(){return dialogs.at(-1)}
  };
@@ -82,7 +82,21 @@ test('Every main-domain HTML page retains site.js; new offer does not call legac
   assert.match(html,/src="\/site\.js(?:\?v=[\w-]+)?"/,p);
  }
  const site=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
- assert.match(site,/site-trial-prompt\.js\?v=20261225-offer/);
+ assert.match(site,/site-trial-prompt\.js\?v=20261226-ny/);
  assert.doesNotMatch(script,/\/api\/trial\//);
  assert.doesNotMatch(script,/Get my free/);
+});
+
+test('New Year banner counts down, attributes visits and expires with the popup',()=>{
+ const h=harness({startAt:Date.parse('2026-12-31T18:29:28Z')});
+ const banner=h.body[0],clock=banner.querySelector('time');
+ assert.equal(banner.href,'/gold-indicator-trial?src=ny_banner#plans');
+ assert.match(banner.innerHTML,/144\.99.*19\.99/);
+ assert.equal(clock.textContent,'00d 00h 00m 32s');
+ h.tick(30);
+ assert.equal(h.last().querySelector('.sts-trial-primary').href,'/gold-indicator-trial?src=ny_popup#plans');
+ h.tick(1);
+ assert.equal(clock.textContent,'00d 00h 00m 01s');
+ h.tick(1);
+ assert.ok(banner.removed && h.last().removed);
 });

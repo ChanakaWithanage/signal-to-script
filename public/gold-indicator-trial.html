@@ -8,18 +8,18 @@ main{max-width:1040px;margin:auto;padding:28px 5% 60px}a{color:#ffd27c;text-unde
 header,section{display:grid;gap:16px}header{grid-template-columns:1.25fr 1fr;align-items:center;margin:56px 0 36px;gap:32px}
 img{width:100%;border-radius:14px}small{font-weight:700;letter-spacing:.12em;color:#edc383}h1{font-size:clamp(36px,5vw,56px);line-height:1.08;letter-spacing:-.045em;margin:14px 0}h2{letter-spacing:-.025em;margin:0}p{color:#b7c9d0;margin:8px 0 18px}
 input,button,.action{font:inherit;border-radius:9px;padding:12px;border:1px solid #425760}input{background:#091116;color:white;flex:1;min-width:0;width:100%}button,.action{cursor:pointer;background:#f6c777;color:#151b21;font-weight:700;border:0;text-decoration:none;text-align:center}
-section{grid-template-columns:repeat(3,1fr)}article,aside{border:1px solid #344750;padding:22px;border-radius:16px;background:#122028}article:nth-child(2){border-color:#dfb36a}strong{display:block;font-size:32px;margin:6px 0 16px}article a{display:block}aside{margin:24px 0}aside p{margin:0}#status{color:#ffe1a6}footer{font-size:14px}
+section{grid-template-columns:repeat(3,1fr)}article,aside{border:1px solid #344750;padding:22px;border-radius:16px;background:#122028}strong{display:block;font-size:32px;margin:6px 0 16px}article a{display:block}aside{margin:24px 0}aside p{margin:0}#status{color:#ffe1a6}footer{font-size:14px}
 @media(max-width:760px){header,section{grid-template-columns:1fr}header{margin-top:32px}form{display:grid;grid-template-columns:1fr}img{max-height:210px;object-fit:cover}}
 article button{width:100%;margin-bottom:12px}dialog{background:#122028;color:white;border:1px solid #526673;border-radius:18px;padding:24px;width:min(440px,94%)}dialog::backdrop{background:#02090dcc}dialog form{display:grid}dialog button:disabled{opacity:.6}dialog a{overflow-wrap:anywhere}
 #offer{background:linear-gradient(115deg,#153c37,#12232b);border:1px solid #46776a;padding:16px 20px;border-radius:14px;margin:18px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #offer[hidden]{display:none}#offer b,.saving{color:#85e7bd}#offer time{font-size:14px}
 article strong{display:inline-block;margin:4px 0}article del{color:#b7c9d0;margin-right:8px}article small{display:block}
 article p{font-size:14px;margin:0 0 14px}article a{font-size:13px;text-align:center}
-#monthly{background:linear-gradient(160deg,#383025,#122028);border-color:#fcc66e}
-article:not(#monthly) button,#request button{background:transparent;border:1px solid #d7b77a;color:#ffda96}
+.featured{background:linear-gradient(160deg,#383025,#122028);border-color:#fcc66e}
+article:not(.featured) button,#request button{background:transparent;border:1px solid #d7b77a;color:#ffda96}
 button:disabled{opacity:.6;cursor:wait}button:hover{filter:brightness(1.15)}
 header{margin:28px 0}header .action{display:inline-block;padding:10px 20px;margin-right:15px}
-@media(max-width:760px){#monthly{order:-1}header{gap:16px}article{padding:16px}header img{max-height:155px;object-fit:contain}}
+@media(max-width:760px){.featured{order:-1}header{gap:16px}article{padding:16px}header img{max-height:155px;object-fit:contain}}
 </style></head>
 <body><main><nav><a href="/">SignalToScript</a><a href="/gold-challenge">See live trade results ↗</a><a href="/join.html">Sign in</a></nav>
 <header><div><small>TRADINGVIEW · XAUUSD</small><h1>Gold Breakout 15M</h1>
@@ -27,12 +27,12 @@ header{margin:28px 0}header .action{display:inline-block;padding:10px 20px;margi
 <a href="#plans" class="action">See plans ↓</a><a href="#trial">Try free</a></div>
 <img src="/images/gold-breakout-15m-chart.webp" alt="Gold Breakout indicator on a 15-minute chart"></header>
 <h2 id="plans">Choose your access</h2>
-<div id="offer" hidden><b>Christmas sale · Up to 60% off</b><time datetime="2026-12-28T00:00:00+05:30">Through Dec 27, 2026 · 11:59 pm Sri Lanka time</time></div>
+<div id="offer" hidden><b>New Year’s offer · Save $125 on lifetime access</b><time datetime="2027-01-01T00:00:00+05:30">Through Dec 31, 2026 · 11:59 pm Sri Lanka time</time></div>
 <p>One payment. No auto-renewal. Download the Pine Script after payment confirmation and get a private link by email.</p>
 <aside id="receipt" style="display:none"><div id="progress" role="status"></div><a class="action" id="download" hidden>Download indicator</a><a id="resume" rel="noreferrer" target="_blank" hidden>Open payment page ↗</a></aside>
 <section aria-label="Indicator plans">
 <article id="weekly"><small>WEEKLY</small><del hidden></del><strong>…</strong><p>7 days <span class="saving"></span></p><button disabled type="button" data-plan="weekly">Get 7 days</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%20weekly">Contact support</a></article>
-<article id="monthly"><small>MONTHLY · FEATURED</small><del hidden></del><strong>…</strong><p>30 days <span class="saving"></span></p><button disabled type="button" data-plan="monthly">Get 30 days</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%20monthly">Contact support</a></article>
+<article id="monthly" class="featured"><small>MONTHLY · FEATURED</small><del hidden></del><strong>…</strong><p>30 days <span class="saving"></span></p><button disabled type="button" data-plan="monthly">Get 30 days</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%20monthly">Contact support</a></article>
 <article id="lifetime"><small>LIFETIME</small><del hidden></del><strong>…</strong><p>No expiry <span class="saving"></span></p><button disabled type="button" data-plan="lifetime">Get lifetime access</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%20lifetime">Contact support</a></article>
 </section><div id="priceError" role="status"></div><p><b style="color:#f6c777">Protected checkout · Automatic delivery</b><br>Enter payment details on the provider’s site. SignalToScript never collects your card number or security code. We verify payment directly with Card2Crypto before unlocking your download. You’ll also get a private link by email.</p>
 <p>VIP signal membership is separate. <a href="/gold-challenge">Review the live trade journal ↗</a></p>
@@ -59,7 +59,7 @@ header{margin:28px 0}header .action{display:inline-block;padding:10px 20px;margi
 <button id="pay">Continue to payment ↗</button>
 <button type="button" style="background:transparent;color:white" id="cancel">Cancel</button>
 <div id="feedback" role="status"></div>
-</form></dialog><script>
+</form></dialog><script src="/site-trial-prompt.js?v=20261226-ny"></script><script>
 let sessionId=crypto.randomUUID();
 try{
  sessionId=sessionStorage.getItem('stsGoldVisit')||sessionId;
@@ -71,6 +71,8 @@ try{
  if(from.hostname==='gold.signaltoscript.com')entry=from.pathname.startsWith('/pricing')?'pricing':'gold_room';
  if(from.hostname==='signaltoscript.com')entry=({'/':'home','/gold-challenge':'challenge','/checkout':'checkout','/articles/gold-breakout-15m-strategy':'strategy','/articles/gold-breakout-session-study':'study'})[from.pathname.replace(/\.html$/,'')]||'other';
 }catch{}
+const source=new URLSearchParams(location.search).get('src');
+if(['ny_banner','ny_popup'].includes(source))entry=source;
 const context=(plan,provider)=>({attemptId:crypto.randomUUID(),sessionId,entry,plan,provider,browserTimezone:Intl.DateTimeFormat().resolvedOptions().timeZone});
 function track(stage,details){
  if(!details)return;
@@ -104,14 +106,17 @@ async function refreshPrices(){
   const response=await fetch('/api/gold-card?offer=current',{cache:'no-store'});
   if(!response.ok)throw Error();
   const data=await response.json();
-  document.querySelector('#offer').hidden=!data.remaining;
+  document.querySelector('#offer').hidden=!data.newYear;
   for(const button of buttons){
    const key=button.dataset.plan,article=button.closest('article');
    const old=article.querySelector('del'),price=data.prices[key];
-   old.hidden=!data.remaining;
+   const featured=key===(data.newYear?'lifetime':'monthly');
+   article.classList.toggle('featured',featured);
+   article.querySelector('small').textContent=key.toUpperCase()+(featured?' · FEATURED':'');
+   old.hidden=price===data.regular[key];
    old.textContent='$'+data.regular[key];
    article.querySelector('strong').textContent='$'+price;
-   article.querySelector('.saving').textContent=data.remaining?'· Save $'+(data.regular[key]-price).toFixed(2):'';
+   article.querySelector('.saving').textContent=!old.hidden?'· Save $'+(data.regular[key]-price).toFixed(2):'';
    button.disabled=false;
   }
   quote=data;

@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {onRequestGet,onRequestPost} from '../functions/api/gold-card.js';
-for(const sale of [false,true])test((sale?'Christmas ':'Regular ')+'Gold purchase, callback verification, automatic delivery and expiry',async t=>{
- t.mock.timers.enable({apis:['Date'],now:Date.parse(sale?'2026-12-25T12:00Z':'2026-12-28T12:00Z')});
+for(const sale of [false,true])test((sale?'Holiday ':'Regular ')+'Gold purchase, callback verification, automatic delivery and expiry',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse(sale?'2026-12-26T12:00Z':'2027-01-01T12:00Z')});
  const db=new DatabaseSync(':memory:');
  const env={DB:{prepare(sql){const s=db.prepare(sql);return {run:()=>s.run(),bind:(...args)=>({run:()=>({meta:s.run(...args)}),first:()=>s.get(...args)})}}},TRIAL_EMAIL_FROM:'support@signaltoscript.com',RESEND_API_KEY:'mock'};
  const url='https://signaltoscript.com/api/gold-card';
@@ -27,7 +27,7 @@ for(const sale of [false,true])test((sale?'Christmas ':'Regular ')+'Gold purchas
  assert.equal((await start('monthly','stripe',sale?'14.99':'6.99')).status,409);
  if(sale)assert.equal((await start('weekly','creditcard')).status,400);
  let n=0;
- for(const [plan,amount,provider] of sale?[['weekly','2.79','stripe'],['monthly','6.99','creditcard'],['lifetime','57.99','hosted']]:[['weekly','6.99','stripe'],['monthly','14.99','creditcard'],['lifetime','144.99','hosted']]){
+ for(const [plan,amount,provider] of sale?[['weekly','2.79','stripe'],['monthly','6.99','creditcard'],['lifetime','19.99','hosted']]:[['weekly','6.99','stripe'],['monthly','14.99','creditcard'],['lifetime','144.99','hosted']]){
   const data=await (await start(plan,provider,quote.prices[plan])).json(),link=new URL(data.url);
   assert.equal(link.pathname,provider==='hosted'?'/pay.php':'/process-payment.php');
   assert.deepEqual(Object.fromEntries(link.searchParams),{address:'abc+/=',amount,provider,email:'test+1@example.com',currency:'USD'});
@@ -70,4 +70,13 @@ for(const sale of [false,true])test((sale?'Christmas ':'Regular ')+'Gold purchas
  const view=db.prepare('SELECT * FROM gold_funnel_attempts WHERE paid=1').all();
  assert.equal(view.length,4);
  assert.ok(view.every(r=>r.downloads>0));
+});
+
+test('Lifetime discount continues after Christmas and expires at Colombo midnight',async()=>{
+ const {offer}=await import('../functions/_lib/gold-events.js');
+ const end=Date.parse('2026-12-31T18:30Z');
+ assert.deepEqual(offer(end-1).prices,{weekly:'6.99',monthly:'14.99',lifetime:'19.99'});
+ assert.equal(offer(end-1).remaining,1);
+ assert.equal(offer(end).prices.lifetime,'144.99');
+ assert.equal(offer(end).remaining,0);
 });

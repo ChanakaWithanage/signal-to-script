@@ -2,11 +2,16 @@ import {visitorMeta,utcTime,sriLankaTime} from './checkout-tracking.js';
 
 export const prices={weekly:'6.99',monthly:'14.99',lifetime:'144.99'};
 export const minimum={stripe:2,coinbase:2,creditcard:6,googlepay:10,applepay:10,hosted:0};
-const christmas={weekly:'2.79',monthly:'6.99',lifetime:'57.99'};
+const christmasEnd=Date.parse('2026-12-28T00:00:00+05:30');
+const newYearEnd=Date.parse('2027-01-01T00:00:00+05:30');
 export function offer(now=Date.now()){
- const ends=Date.parse('2026-12-28T00:00:00+05:30');
- const active=now>=Date.parse('2026-12-25T00:00:00+05:30')&&now<ends;
- return {regular:prices,prices:active?christmas:prices,minimum,remaining:active?ends-now:0};
+ const current={...prices};
+ const christmas=now>=Date.parse('2026-12-25T00:00:00+05:30')&&now<christmasEnd;
+ const newYear=now>=Date.parse('2026-12-26T00:00:00+05:30')&&now<newYearEnd;
+ if(christmas)Object.assign(current,{weekly:'2.79',monthly:'6.99',lifetime:'57.99'});
+ if(newYear)current.lifetime='19.99';
+ const nextChange=christmas?christmasEnd:newYear?newYearEnd:now;
+ return {regular:prices,prices:current,minimum,remaining:nextChange-now,newYear};
 }
 const initialized=new WeakMap();
 async function ensure(db){
@@ -43,7 +48,7 @@ export function logger(env,flow,{request,body={},order,trialId,source='server'}=
  const meta=visitorMeta(request||{},{sessionId:typeof body?.sessionId==='string'?body.sessionId:null});
  const timezone=typeof body?.browserTimezone==='string'&&/^[A-Za-z_+/-]{1,60}$/.test(body.browserTimezone)?body.browserTimezone:null;
  const device=request?(/mobile|android|iphone|ipad/i.test(request.headers.get('user-agent')||'')?'mobile':'desktop'):null;
- const page=['home','strategy','study','challenge','checkout','gold_room','pricing','popup','other'].includes(body?.entry)?body.entry:null;
+ const page=['home','strategy','study','challenge','checkout','gold_room','pricing','popup','ny_banner','ny_popup','other'].includes(body?.entry)?body.entry:null;
  return async(stage,detail=null)=>{
   const ms=Date.now();
   try{
