@@ -79,7 +79,7 @@ test('Every main-domain HTML page retains site.js; new offer does not call legac
   'articles/gold-breakout-session-study.html'];
  for(const p of pages){
   const html=await readFile(new URL('../public/'+p,import.meta.url),'utf8');
-  assert.match(html,/src="\/site\.js(?:\?v=[\w-]+)?"/,p);
+  assert.match(html,/src="\/(?:ny26\/)?site\.js(?:\?v=[\w-]+)?"/,p);
  }
  const site=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
  assert.match(site,/site-trial-prompt\.js\?v=20261226-ny2/);
