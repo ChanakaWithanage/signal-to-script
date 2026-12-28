@@ -356,19 +356,39 @@
       "title": "OPEN · BUY XAUUSD at 3638.01",
       "message": "0.01 lot of XAUUSD+ opened 24 Dec 2026 at 06:19:00 MT5. Take profit 3684.00 · Stop loss 3605.00. Realized balance $736.30.",
       "published": "2026-12-24T04:23:08Z"
+    },
+    {
+      "title": "OPEN · SELL XAUUSD at 3611.82",
+      "message": "0.01 lot of XAUUSD+ · Take profit 3550.00 · Stop loss 3645.00. The Dec 24 BUY result is pending and excluded from totals.",
+      "published": "2026-12-28T04:57:28Z"
     }
   ],
   "position": {
-    "id": "207443065",
-    "side": "BUY",
+    "id": null,
+    "side": "SELL",
     "symbol": "XAUUSD+",
     "lots": 0.01,
-    "entry": 3638.01,
-    "sl": "3605.00",
-    "tp": "3684.00",
-    "opened": "2026-12-24 06:19:00",
-    "lastReportedPrice": 3638.78,
-    "lastReportedPnl": 0.77,
+    "entry": 3611.82,
+    "sl": "3645.00",
+    "tp": "3550.00",
+    "opened": "Time pending ·",
+    "lastReportedPrice": 3614.11,
+    "lastReportedPnl": -2.29,
     "reportedAt": "Snapshot time not provided"
-  }
+  },
+  "pendingResults": [
+    {
+      "id": "207443065",
+      "side": "BUY",
+      "symbol": "XAUUSD+",
+      "lots": 0.01,
+      "entry": 3638.01,
+      "sl": "3605.00",
+      "tp": "3684.00",
+      "opened": "2026-12-24 06:19:00",
+      "lastReportedPrice": 3638.78,
+      "lastReportedPnl": 0.77,
+      "reportedAt": "Snapshot time not provided"
+    }
+  ]
 }
