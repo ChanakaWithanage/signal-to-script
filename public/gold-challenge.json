@@ -424,6 +424,24 @@
       "title": "CLOSED · BUY at 3580.53 · −$25.94",
       "message": "Trade #27 closed 29 Dec 2026 at 16:36:51 MT5. The 0.01 lot XAUUSD+ BUY from 3606.41 hit its 3580.50 stop and filled at 3580.53. Net loss $25.94 including $0.06 commission. Realized balance $693.81. No open position.",
       "published": "2026-12-30T03:11:18Z"
+    },
+    {
+      "title": "OPEN · BUY XAUUSD at 3563.38",
+      "message": "Trade #207947774 opened 30 Dec 2026 at 09:24:39 MT5 server time. BUY 0.01 lot XAUUSD.s at 3563.38. Take profit 3597.00 · Stop loss 3529.00. Last reported price 3563.06, unrealized P&L −0.32 USDx (snapshot, not live). Realized challenge balance remains $693.81.",
+      "published": "2026-12-30T07:26:00Z"
     }
-  ]
+  ],
+  "position": {
+    "id": "207947774",
+    "side": "BUY",
+    "symbol": "XAUUSD.s",
+    "lots": 0.01,
+    "opened": "2026-12-30 09:24:39",
+    "entry": 3563.38,
+    "tp": 3597,
+    "sl": 3529,
+    "lastReportedPrice": 3563.06,
+    "lastReportedPnl": -0.32,
+    "reportedAt": "Broker snapshot supplied 2026-12-30; exact capture time unavailable"
+  }
 }
