@@ -16,7 +16,7 @@ export async function onRequest({request,env}) {
       AND (o.google_sub IS NULL OR o.google_sub=m.google_sub)
       WHERE s.token_hash=? AND s.expires_at>?`).bind(await hashToken(token),new Date().toISOString()).first()
     if(!user) return fail('Sign in with the owner account.',403)
-    const {ledger,version}=await readLedger(DB)
+    const {ledger,version}=await readLedger(env,request)
     if(request.method==='GET'){
       return reply({version,position:ledger.position||null,balance:balance(ledger.trades),
         recent:ledger.trades.slice(-5).reverse(),latest:ledger.updates.at(-1)})

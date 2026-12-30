@@ -1,8 +1,9 @@
-import seed from '../../public/gold-challenge.json' with { type: 'json' }
-
-export async function readLedger(db) {
+export async function readLedger({DB:db,ASSETS},request) {
   const row = await db.prepare('SELECT version, document FROM challenge_revisions ORDER BY version DESC LIMIT 1').first()
-  return row ? {version:row.version, ledger:JSON.parse(row.document)} : {version:0, ledger:seed}
+  if(row) return {version:row.version, ledger:JSON.parse(row.document)}
+  const source=await ASSETS.fetch(new URL('/gold-challenge.json',request.url).href)
+  if(!source.ok) throw Error('Missing seed ledger')
+  return {version:0,ledger:await source.json()}
 }
 
 export class Validation extends Error {}

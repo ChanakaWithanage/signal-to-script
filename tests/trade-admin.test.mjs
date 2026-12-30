@@ -32,7 +32,7 @@ test('owner-only publishing, stale writes, public feed and price levels',async()
     let args=[]
     return {bind(...v){args=v;return this},first:()=>stmt.get(...args),run:()=>({meta:stmt.run(...args)})}
   },batch:stmts=>stmts.map(s=>s.run())}
-  const env={DB}
+  const env={DB,ASSETS:{fetch:async()=>Response.json(seed)}}
   sql.exec(readFileSync('scripts/trade-admin.sql','utf8'))
   await ensureAccessSchema(DB)
   sql.exec("INSERT INTO challenge_owner VALUES(1,'owner@example.org',NULL); INSERT INTO free_google_members(google_sub,email) VALUES('1','owner@example.org'),('2','guest@example.org')")
@@ -45,7 +45,7 @@ test('owner-only publishing, stale writes, public feed and price levels',async()
   assert.equal((await call(null,'')).status,401)
   assert.equal((await call(null,'b')).status,403)
   assert.equal((await call({},'a','https://example.org')).status,403)
-  const publicData=async()=> (await read({env})).json()
+  const publicData=async()=> (await read({env,request:new Request(url)})).json()
   assert.deepEqual(await publicData(),seed)
   let offset=0
   if(seed.position){
@@ -71,6 +71,6 @@ test('owner-only publishing, stale writes, public feed and price levels',async()
   await publish({action:'close',net:'4.94',closed:entry.opened,exit:'3595'},2+offset)
   assert.equal((await publicData()).position,undefined)
   assert.equal((await (await call()).json()).balance,Number((balance(seed.trades)+4.94).toFixed(2)))
-  assert.match(await (await feed({env})).text(),/CLOSED · SELL at 3595.00/)
+  assert.match(await (await feed({env,request:new Request(url)})).text(),/CLOSED · SELL at 3595.00/)
   assert.equal(sql.prepare('select count(*) as n from challenge_revisions').get().n,3+offset)
 })
