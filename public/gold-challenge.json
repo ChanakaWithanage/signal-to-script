@@ -307,6 +307,21 @@
       "gross": 17.93,
       "commission": -0.06,
       "swap": 0
+    },
+    {
+      "id": 27,
+      "brokerId": "207764422",
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-29 06:58:21",
+      "closed": "2026-12-29 16:36:51",
+      "entry": 3606.41,
+      "exit": 3580.53,
+      "net": -25.94,
+      "gross": -25.88,
+      "commission": -0.06,
+      "swap": 0,
+      "order": "SL3580.50"
     }
   ],
   "updates": [
@@ -404,19 +419,11 @@
       "title": "OPEN · BUY XAUUSD at 3606.41",
       "message": "0.01 lot of XAUUSD+ opened 29 Dec 2026 at 06:58:21 MT5. Take profit 3640.00 · Stop loss 3580.50. Realized balance $719.75.",
       "published": "2026-12-29T07:24:32Z"
+    },
+    {
+      "title": "CLOSED · BUY at 3580.53 · −$25.94",
+      "message": "Trade #27 closed 29 Dec 2026 at 16:36:51 MT5. The 0.01 lot XAUUSD+ BUY from 3606.41 hit its 3580.50 stop and filled at 3580.53. Net loss $25.94 including $0.06 commission. Realized balance $693.81. No open position.",
+      "published": "2026-12-30T03:11:18Z"
     }
-  ],
-  "position": {
-    "id": "207764422",
-    "side": "BUY",
-    "symbol": "XAUUSD+",
-    "lots": 0.01,
-    "entry": 3606.41,
-    "sl": "3580.50",
-    "tp": "3640.00",
-    "opened": "2026-12-29 06:58:21",
-    "lastReportedPrice": 3616.48,
-    "lastReportedPnl": 10.07,
-    "reportedAt": "Snapshot time not provided"
-  }
+  ]
 }
