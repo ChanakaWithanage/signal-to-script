@@ -99,9 +99,17 @@ export async function onRequestPost({request,env}){
   try{
    await sendEmail(env,{to:'support@signaltoscript.com',subject:'Gold Breakout 15M — free trial request',text:'Please contact '+email+' to arrange a free Gold Breakout 15M indicator trial.\nRequest '+id});
    sent=true;await log('trial_email_accepted');
-  }catch(err){await log('trial_email_failed');throw err}finally{
-   await db.prepare('UPDATE gold_trial_requests SET status=? WHERE id=?').bind(sent?'sent':'failed',id).run();
+  }catch(err){
+   const http=/^Email delivery returned (\d{3})$/.exec(err?.message);
+   const reason=!env.RESEND_API_KEY?'missing_api_key':
+    err?.message==='Email delivery has not been configured.'?'invalid_sender':
+    http?'resend_http_'+http[1]:err?.name==='TimeoutError'?'timeout':'network_error';
+   await log('trial_email_failed',reason);
+   return reply({saved:true,error:'Request saved, but support could not be notified. Please use the email link below instead of submitting again.'},503);
+  }finally{
+   try{await db.prepare('UPDATE gold_trial_requests SET status=? WHERE id=?').bind(sent?'sent':'failed',id).run()}
+   catch{await log('trial_status_update_failed')}
   }
   return reply({ok:true});
- }catch{await log('trial_failed');return reply({error:'Email delivery unavailable. Please send your request using the email link below.'},503)}
+ }catch{await log('trial_failed');return reply({error:'Could not confirm your request. Please send your request using the email link below.'},503)}
 }
