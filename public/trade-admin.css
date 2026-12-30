@@ -1,0 +1,44 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f2f5f8;color:#152c41;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102539;color:white}
+header div,main{max-width:540px;margin:auto;padding:16px}
+header div,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header div{justify-content:flex-start;font-weight:700}
+h1,h2,p{margin:0 0 14px}
+h1{font-size:26px;margin:0;letter-spacing:-1px}
+h2{font-size:21px;margin-top:5px}
+a,summary,#negative,#be{font-weight:600;color:#15625b;font-size:14px}
+small{letter-spacing:1.4px;font-size:11px;font-weight:750}
+section,dialog{background:white;border:1px solid #dce5ec;box-shadow:0 4px 12px #25314006;padding:18px;border-radius:18px;margin:16px 0;overflow-wrap:anywhere}
+.summary{background:linear-gradient(130deg,#102539,#19445a);color:white;border:none}
+.summary small{color:#f4cc80}
+.total{border-top:1px solid #ffffff38;margin-top:16px;padding-top:12px}
+.total strong{font-size:22px}
+#estimate,#details,#extra,.hint,#notice,#recent{font-size:14px}
+#estimate{color:#b0f6e0;margin-top:6px}
+button,input,select,textarea,span{font:inherit;color:inherit;background:#fff;border:1px solid #cbd6dd;border-radius:11px;min-height:46px;width:100%;min-width:0;padding:10px}
+button,summary{cursor:pointer;touch-action:manipulation}
+button,span{font-weight:650;text-align:center}
+button:disabled{opacity:.55}
+#logout,#refresh,#be,#negative{background:transparent;border:0;font-size:14px;margin-left:auto;padding:0;width:auto;min-height:34px}
+#be,#negative{margin-bottom:10px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+label{font-size:13px;font-weight:650;display:block;min-width:0;margin-bottom:12px}
+input,select,textarea{display:block;margin-top:5px;font-size:16px;font-weight:450;appearance:none}
+input:focus,textarea:focus,select:focus,input:focus-visible+span{outline:2px solid #108472}
+input[type=radio]{position:absolute;opacity:0;width:1px;min-height:1px}
+span{display:block;font-size:16px}
+input:checked+span,.primary,button.active{background:#086951;color:white;border-color:transparent}
+input[value=SELL]:checked+span{background:#ae364a}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#actions,details{margin-bottom:15px}
+details{background:#f2f6f8;border-radius:10px;padding:12px}
+#fill,#back,.hint{margin-top:10px}
+.hint{color:#586b7b;margin-bottom:0}
+#notice:not(:empty){padding:12px;margin-top:12px;background:#fff1d6;border-radius:12px}
+[role=alert],.loss{color:#ad2840}
+.win{color:#087555}
+#recent div{border-top:1px solid #e7edf0;padding:12px 0;margin-top:5px}
+dialog{margin:auto;width:min(92vw,460px);color:inherit}
+dialog::backdrop{background:#081729aa}

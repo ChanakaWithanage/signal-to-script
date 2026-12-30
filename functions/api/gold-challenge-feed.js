@@ -1,9 +1,8 @@
+import {readLedger} from "../_lib/challenge.js"
 const escapeXml = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 
 export async function onRequestGet({env,request}){
-  const source = await env.ASSETS.fetch(new URL('/gold-challenge.json',request.url).href)
-  if(!source.ok) return new Response('Journal unavailable',{status:503})
-  const {trades,updates} = await source.json()
+  const {ledger:{trades,updates}} = await readLedger(env.DB)
   const link = 'https://signaltoscript.com/gold-challenge'
   const events = updates.slice().reverse().map(u=>({
     id:u.published,title:u.title,message:u.message,date:new Date(u.published).toUTCString()

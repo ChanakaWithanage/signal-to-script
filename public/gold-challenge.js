@@ -54,14 +54,14 @@ function renderRows(){
     const p = activePosition
     const row = body.insertRow()
     row.className = 'open-position'
-    const values = ['OPEN · ' + (p.side === 'SELL' ? 'Short' : 'Long'),p.lots,Number(p.entry).toFixed(2),'OPEN', '—', 'TP ' + Number(p.tp).toFixed(2) + ' / SL ' + Number(p.sl).toFixed(2), 'Unrealized: ' + signed(Number(p.lastReportedPnl)), '—']
+    const values = ['OPEN · ' + (p.side === 'SELL' ? 'Short' : 'Long'),p.lots,Number(p.entry).toFixed(2),'OPEN', '—', 'TP ' + (Number(p.tp)>0?Number(p.tp).toFixed(2):'—') + ' / SL ' + Number(p.sl).toFixed(2), Number.isFinite(p.lastReportedPnl)?'Unrealized: ' + signed(p.lastReportedPnl):'Open', '—']
     values.forEach((value,i)=>{
       const cell = row.insertCell()
       cell.dataset.label = fields[i]
       cell.textContent = value
-      if(i === 6) cell.className = tone(Number(p.lastReportedPnl))
+      if(i === 6 && Number.isFinite(p.lastReportedPnl)) cell.className = tone(Number(p.lastReportedPnl))
       if(i === 2){const time=document.createElement('small');time.textContent=p.opened+' MT5';cell.append(time)}
-      if(i === 6){const note=document.createElement('small');note.textContent='Broker snapshot, not live';cell.append(note)}
+      if(i === 6 && Number.isFinite(p.lastReportedPnl)){const note=document.createElement('small');note.textContent='Broker snapshot, not live';cell.append(note)}
     })
   }
   for(const t of selected()){
