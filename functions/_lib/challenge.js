@@ -61,7 +61,7 @@ export function transition(ledger,d) {
     check(p,'No open position. Refresh and try again.')
     if(d.action==='levels'){
       const {tp,sl}=levels(d,p.side,p.entry)
-      check(tp!==p.tp || sl!==p.sl,'No change to publish.')
+      check(tp!==(Number(p.tp)>0?fx(Number(p.tp)):'—') || sl!==fx(Number(p.sl)),'No change to publish.')
       Object.assign(p,{tp,sl})
       title='UPDATE · '+p.side+' XAUUSD from '+fx(p.entry)
       message='TP '+tp+' · SL '+sl+'. Position remains open.'
