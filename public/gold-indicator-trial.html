@@ -1,33 +1,228 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Try Gold Breakout 15M | Signal to Script</title>
-<link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/indicator-trial.css">
-<link rel="stylesheet" href="/challenge-preview.css">
-<script defer src="/challenge-preview.js"></script>
-</head>
-<body><main><header><a href="/">Signal to Script</a><a href="/join.html">Join free</a></header>
-<section><small>GOLD BREAKOUT 15M</small><h1>Try it on your gold chart.</h1>
-<p>Email is optional and only needed for the 10-day trial. You can download the 5-day trial without an email.</p>
-<form method="post" action="/api/gold-indicator">
-<label for="email">Email address for the 10-day trial</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
-<button name="tier" value="email">Download my 10-day trial</button></form>
-<form method="post" action="/api/gold-indicator"><button class="guest" name="tier" value="guest">Download the 5-day trial without email</button></form>
-</section>
-<a class="cw-run" href="https://signaltoscript.com/gold-challenge">
-  <span class="cw-tag">Live trades · Bybit XAUUSD</span>
-  <span class="cw-title">$300 to $1,000 Gold Challenge</span>
-  <span class="cw-number">Follow my live account</span>
-  <span class="cw-spark" aria-hidden="true"></span>
-  <span class="cw-note">See my entries, exits and net results</span>
-  <span class="cw-link">View the trade journal ↗</span>
-</a>
-<aside aria-labelledby="room-title"><h2 id="room-title">Follow Gold Breakout on Telegram</h2>
-<p>Compare the breakout on your chart with the room’s entry and exit alerts. Free alerts arrive with a 30-minute delay.</p>
-<a href="https://t.me/goldfreesignalroom" target="_blank" rel="noopener noreferrer">Join the free Gold Signal Room</a></aside>
-<footer><p>Paste the downloaded script into TradingView’s Pine Editor and select Add to chart on a 15-minute gold chart.</p>
-<p>Need help setting up the indicator? Email <a href="mailto:support@signaltoscript.com">support@signaltoscript.com</a>.</p><nav class="policy-links" aria-label="Policies and support"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refunds.html">Refunds</a></nav></footer></main></body></html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold Breakout 15M | Request a free trial or buy the indicator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,#193339,transparent 55%),#091116;color:#eef5f5;font:16px/1.55 system-ui}
+main{max-width:1040px;margin:auto;padding:28px 5% 60px}a{color:#ffd27c;text-underline-offset:4px}nav,form,aside{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+header,section{display:grid;gap:16px}header{grid-template-columns:1.25fr 1fr;align-items:center;margin:56px 0 36px;gap:32px}
+img{width:100%;border-radius:14px}small{font-weight:700;letter-spacing:.12em;color:#edc383}h1{font-size:clamp(36px,5vw,56px);line-height:1.08;letter-spacing:-.045em;margin:14px 0}h2{letter-spacing:-.025em;margin:0}p{color:#b7c9d0;margin:8px 0 18px}
+input,button,.action{font:inherit;border-radius:9px;padding:12px;border:1px solid #425760}input{background:#091116;color:white;flex:1;min-width:0;width:100%}button,.action{cursor:pointer;background:#f6c777;color:#151b21;font-weight:700;border:0;text-decoration:none;text-align:center}
+section{grid-template-columns:repeat(3,1fr)}article,aside{border:1px solid #344750;padding:22px;border-radius:16px;background:#122028}strong{display:block;font-size:32px;margin:6px 0 16px}article a{display:block}aside{margin:24px 0}aside p{margin:0}#status{color:#ffe1a6}footer{font-size:14px}
+@media(max-width:760px){header,section{grid-template-columns:1fr}header{margin-top:32px}form{display:grid;grid-template-columns:1fr}img{max-height:210px;object-fit:cover}}
+article button{width:100%;margin-bottom:12px}dialog{background:#122028;color:white;border:1px solid #526673;border-radius:18px;padding:24px;width:min(440px,94%)}dialog::backdrop{background:#02090dcc}dialog form{display:grid}dialog button:disabled{opacity:.6}dialog a{overflow-wrap:anywhere}
+#offer{background:linear-gradient(115deg,#153c37,#12232b);border:1px solid #46776a;padding:16px 20px;border-radius:14px;margin:18px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#offer[hidden]{display:none}#offer b,.saving{color:#85e7bd}#offer time{font-size:14px}
+article strong{display:inline-block;margin:4px 0}article del{color:#b7c9d0;margin-right:8px}article small{display:block}
+article p{font-size:14px;margin:0 0 14px}article a{font-size:13px;text-align:center}
+.featured{background:linear-gradient(160deg,#383025,#122028);border-color:#fcc66e}
+article:not(.featured) button,#request button{background:transparent;border:1px solid #d7b77a;color:#ffda96}
+button:disabled{opacity:.6;cursor:wait}button:hover{filter:brightness(1.15)}
+header{margin:28px 0}header .action{display:inline-block;padding:10px 20px;margin-right:15px}
+@media(max-width:760px){.featured{order:-1}header{gap:16px}article{padding:16px}header img{max-height:155px;object-fit:contain}}
+</style></head>
+<body><main><nav><a href="/">SignalToScript</a><a href="/gold-challenge">See live trade results ↗</a><a href="/join.html">Sign in</a></nav>
+<header><div><small>TRADINGVIEW · XAUUSD</small><h1>Gold Breakout 15M</h1>
+<p>See the overnight range and the first breakout on your gold chart. Add the indicator to TradingView and follow the setup directly on your 15-minute XAUUSD chart.</p>
+<a href="#plans" class="action">See plans ↓</a><a href="#trial">Try free</a></div>
+<img src="/images/gold-breakout-15m-chart.webp" alt="Gold Breakout indicator on a 15-minute chart"></header>
+<h2 id="plans">Choose your access</h2>
+<div id="offer" hidden><b>New Year’s offer · Save $125 on lifetime access</b><time datetime="2027-01-01T00:00:00+05:30">Ends Dec 31, 2026</time></div>
+<p>One payment. No auto-renewal. Download the Pine Script after payment confirmation and get a private link by email.</p>
+<aside id="receipt" style="display:none"><div id="progress" role="status"></div><a class="action" id="download" hidden>Download indicator</a><a id="resume" rel="noreferrer" target="_blank" hidden>Open payment page ↗</a></aside>
+<section aria-label="Indicator plans">
+<article id="weekly"><small>WEEKLY</small><del hidden></del><strong>…</strong><p>7 days <span class="saving"></span></p><button disabled type="button" data-plan="weekly">Get 7 days</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%20weekly">Contact support</a></article>
+<article id="monthly" class="featured"><small>MONTHLY · FEATURED</small><del hidden></del><strong>…</strong><p>30 days <span class="saving"></span></p><button disabled type="button" data-plan="monthly">Get 30 days</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%20monthly">Contact support</a></article>
+<article id="lifetime"><small>LIFETIME</small><del hidden></del><strong>…</strong><p>No expiry <span class="saving"></span></p><button disabled type="button" data-plan="lifetime">Get lifetime access</button><a href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%20lifetime">Contact support</a></article>
+</section><div id="priceError" role="status"></div><p><b style="color:#f6c777">Protected checkout · Automatic delivery</b><br>Enter payment details on the provider’s site. SignalToScript never collects your card number or security code. We verify payment directly with Card2Crypto before unlocking your download. You’ll also get a private link by email.</p>
+<p>VIP signal membership is separate. <a href="/gold-challenge">Review the live trade journal ↗</a></p>
+<aside id="trial"><div><h2>Try it on your chart first</h2><p>Request a free trial by email.</p></div><div><label for="email">Your email address</label>
+<form id="request" method="post" action="/api/gold-indicator"><input id="email" name="email" autocomplete="email" placeholder="you@example.com" type="email" maxlength="254" required><button>Request free trial</button></form>
+<div id="status" role="status"></div></div></aside>
+<aside><div><h2>Prefer to copy our trades?</h2><p>Review our Bybit profile and choose your copy settings.</p></div><a href="/copy" class="action">Copy on Bybit ↗</a></aside>
+<footer>Trial requests and payment help · <a id="help" href="mailto:support@signaltoscript.com?subject=Gold%20Breakout%20trial">support@signaltoscript.com</a></footer>
+</main>
+<dialog aria-labelledby="purchase"><h2 id="purchase"></h2>
+<p>Use the email where you’d like to receive the indicator. We’ll share it with Card2Crypto for checkout and email you a download link. Return here after payment for automatic download.</p>
+<form id="card" method="post" action="/api/gold-card">
+<label for="buyer">Email for delivery</label><input name="buyer" id="buyer" type="email" autocomplete="email" maxlength="254" required>
+<label for="provider">Payment method</label>
+<select id="provider" style="font:inherit;width:100%;padding:12px;border-radius:9px">
+<option value="stripe">Card · Stripe Link (US/EU)</option>
+<option value="creditcard">Card · Stix</option>
+<option value="applepay">Apple Pay</option>
+<option value="googlepay">Google Pay</option>
+<option value="coinbase">Coinbase Pay</option>
+<option value="hosted">Smart checkout · Other options</option>
+</select>
+<small style="letter-spacing:0">Your card details stay with the payment provider. Check the total and fees before paying. Availability varies by country.</small>
+<button id="pay">Continue to payment ↗</button>
+<button type="button" style="background:transparent;color:white" id="cancel">Cancel</button>
+<div id="feedback" role="status"></div>
+</form></dialog><script src="/ny26/site-trial-prompt.js?v=20261226-ny2"></script><script>
+let sessionId=crypto.randomUUID();
+try{
+ sessionId=sessionStorage.getItem('stsGoldVisit')||sessionId;
+ sessionStorage.setItem('stsGoldVisit',sessionId);
+}catch{}
+let entry='other';
+try{
+ const from=new URL(document.referrer);
+ if(from.hostname==='gold.signaltoscript.com')entry=from.pathname.startsWith('/pricing')?'pricing':'gold_room';
+ if(from.hostname==='signaltoscript.com')entry=({'/':'home','/gold-challenge':'challenge','/checkout':'checkout','/articles/gold-breakout-15m-strategy':'strategy','/articles/gold-breakout-session-study':'study'})[from.pathname.replace(/\.html$/,'')]||'other';
+}catch{}
+const source=new URLSearchParams(location.search).get('src');
+if(['ny_banner','ny_popup'].includes(source))entry=source;
+const context=(plan,provider)=>({attemptId:crypto.randomUUID(),sessionId,entry,plan,provider,browserTimezone:Intl.DateTimeFormat().resolvedOptions().timeZone});
+function track(stage,details){
+ if(!details)return;
+ fetch('/api/gold-event',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({...details,stage})}).catch(()=>{});
+}
+let trial,choice,redirecting=false;
+const form=document.querySelector('form'),message=document.querySelector('#status');
+form.elements.email.oninvalid=()=>track('trial_invalid',context());
+document.querySelector('#help').onclick=()=>track('trial_contact',trial||context());
+form.onsubmit=async event=>{
+ event.preventDefault();
+ const button=form.querySelector('button'),email=form.elements.email.value.trim();
+ trial=context();track('trial_click',trial);
+ button.disabled=true;
+ message.textContent='Sending your request…';
+ document.querySelector('#help').href='mailto:support@signaltoscript.com?subject=Gold%20Breakout%20trial&body='+encodeURIComponent('Please arrange my free trial at '+email);
+ try{
+  const res=await fetch('/api/gold-indicator',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...trial,email})});
+  const data=await res.json();
+  if(!res.ok||!data.ok){message.textContent=data.error||'Please email support below.';return}
+  form.style.display='none';
+  document.querySelector('label').hidden=true;
+  message.textContent='Request received. We’ll contact you at '+email+' with your trial details.';
+ }catch{track('trial_network_error',trial);message.textContent='Could not confirm delivery. Please email support below.'}finally{button.disabled=false}
+};
+const dialog=document.querySelector('dialog'),card=document.querySelector('#card'),feedback=document.querySelector('#feedback'),pay=document.querySelector('#pay');
+let plan,quote;
+const buttons=document.querySelectorAll('[data-plan]');
+async function refreshPrices(){
+ try{
+  const response=await fetch('/api/gold-card?offer=current',{cache:'no-store'});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  document.querySelector('#offer').hidden=!data.newYear;
+  for(const button of buttons){
+   const key=button.dataset.plan,article=button.closest('article');
+   const old=article.querySelector('del'),price=data.prices[key];
+   const featured=key===(data.newYear?'lifetime':'monthly');
+   article.classList.toggle('featured',featured);
+   article.querySelector('small').textContent=key.toUpperCase()+(featured?' · FEATURED':'');
+   old.hidden=price===data.regular[key];
+   old.textContent='$'+data.regular[key];
+   article.querySelector('strong').textContent='$'+price;
+   article.querySelector('.saving').textContent=!old.hidden?'· Save $'+(data.regular[key]-price).toFixed(2):'';
+   button.disabled=false;
+  }
+  quote=data;
+  if(data.remaining)setTimeout(refreshPrices,data.remaining+100);
+ }catch{
+  document.querySelector('#offer').hidden=true;
+  buttons.forEach(b=>b.disabled=true);
+  document.querySelector('#priceError').textContent='Could not load prices. Refresh or contact support below.';
+ }
+}
+refreshPrices();
+if('IntersectionObserver' in window){
+ const observer=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting)){
+   track('plans_viewed',context());
+   observer.disconnect();
+  }
+ },{threshold:0.4});
+ buttons.forEach(b=>observer.observe(b));
+}
+document.querySelectorAll('[data-plan]').forEach(button=>button.onclick=()=>{
+ plan=button.dataset.plan;
+ for(const opt of card.elements.provider.options){
+  opt.disabled=opt.hidden=Number(quote.prices[plan])<quote.minimum[opt.value];
+ }
+ card.elements.provider.value=plan==='weekly'?'stripe':'creditcard';
+ choice={...context(plan,card.elements.provider.value),quotedUsd:quote.prices[plan]};redirecting=false;
+ track('plan_selected',choice);
+ document.querySelector('#purchase').textContent='Gold Breakout · '+plan+' · '+button.parentNode.querySelector('strong').textContent;
+ feedback.textContent='';
+ card.elements.buyer.value=form.elements.email.value;
+ dialog.showModal();
+});
+card.elements.provider.onchange=()=>{
+ choice.provider=card.elements.provider.value;track('provider_selected',choice);
+};
+card.elements.buyer.oninvalid=()=>track('checkout_invalid',choice);
+document.querySelectorAll('article a').forEach(a=>a.onclick=()=>track('support_click',context(a.closest('article').id)));
+document.querySelector('#cancel').onclick=()=>dialog.close();
+let pending,timer;
+const receipt=document.querySelector('#receipt'),progress=document.querySelector('#progress'),dl=document.querySelector('#download'),resume=document.querySelector('#resume');
+let current;
+function watch(id,details){
+ resume.onclick=()=>track('resume_clicked',details);
+ current=id;
+ clearTimeout(timer);
+ receipt.style.display='flex';
+ dl.hidden=true;
+ progress.textContent='Waiting for payment. Return to this tab after checkout.';
+ const start=Date.now();
+ async function check(){
+  if(id!==current)return;
+  try{
+   const r=await fetch('/api/gold-card?status='+id,{cache:'no-store'});
+   const data=await r.json();
+   if(id!==current)return;
+   if(data.status==='paid'){
+    progress.textContent='Payment confirmed. Your indicator is ready.';
+    resume.hidden=true;
+    dl.href='/api/gold-card?download='+id;
+    dl.hidden=false;
+    if(sessionStorage.getItem('delivered')!==id){
+     sessionStorage.setItem('delivered',id);
+     dl.click();
+    }
+    return;
+   }
+   if(data.status==='expired'||data.status==='short'){
+    resume.hidden=true;
+    progress.textContent=data.status==='expired'?'Access has expired.':'Payment below the required amount. Contact support before paying again.';
+    return;
+   }
+  }catch{}
+  if(Date.now()-start<1800000)timer=setTimeout(check,10000);
+  else {track('waiting_timeout',details);progress.textContent='Still pending. Refresh to check again or email support.'}
+ }
+ check();
+}
+try{const saved=sessionStorage.getItem('goldOrder');if(saved&&/^[a-f0-9-]{36}$/.test(saved))watch(saved)}catch{}
+dialog.onclose=()=>{
+ if(!redirecting)track('checkout_cancelled',choice);
+ pending?.abort();
+};
+card.onsubmit=async event=>{
+ event.preventDefault();
+ if(pay.disabled)return;
+ const details={...choice,provider:card.elements.provider.value};
+ track('checkout_click',details);
+ const tab=window.open('about:blank','_blank');
+ if(tab)tab.opener=null;
+ pending=new AbortController();
+ feedback.textContent='Preparing your checkout…';
+ pay.disabled=true;
+ try{
+  const r=await fetch('/api/gold-card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...details,email:card.elements.buyer.value}),signal:pending.signal});
+  const data=await r.json();
+  if(!r.ok){tab?.close();feedback.textContent=data.error||'Please contact support.';return}
+  if(new URL(data.url).origin!=='https://pay.card2crypto.org')throw Error();
+  if(!dialog.open){tab?.close();return}
+  try{sessionStorage.setItem('goldOrder',data.id)}catch{}
+  resume.href=data.url;resume.hidden=false;
+  redirecting=true;track(tab?'redirect_requested':'popup_blocked',details);
+  dialog.close();watch(data.id,details);receipt.scrollIntoView({block:'center'});
+  if(tab)tab.location.replace(data.url);
+  else progress.textContent='Open the payment page below, then return here to download.';
+ }catch{if(dialog.open)track('checkout_network_error',details);tab?.close();feedback.textContent='Unable to start checkout. Please contact support.'}
+ finally{pay.disabled=false}
+};
+</script></body></html>

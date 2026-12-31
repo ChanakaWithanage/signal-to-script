@@ -13,7 +13,8 @@ test('Pricing is shown on both dashboard and dedicated page, with valid plan lin
  for(const id of SALE_PLANS){
   const plan=GOLD_PLANS[id];
   for(const html of [index,pricing]){
-   assert.match(html,/BLACK FRIDAY/);
+   assert.doesNotMatch(html,/BLACK FRIDAY/i);
+   assert.match(html,/VIP/);
    assert.match(html,/60% OFF/);
    assert.ok(html.includes(money(plan.priceCents)),id+' sale price missing');
    assert.ok(html.includes('<del>'+money(plan.regularCents)+'</del>'),id+' crossed-out reference price missing');
@@ -24,7 +25,7 @@ test('Pricing is shown on both dashboard and dedicated page, with valid plan lin
   assert.ok(crypto.includes('<option value="'+id+'">'+plan.label+' · '+plan.days+' days · '+money(plan.priceCents)),
    id+' crypto price differs from server pricing');
  }
- for(const html of [index,pricing,home,popup]) assert.ok(html.includes("/api/gold-indicator"));
+ for(const html of [index,pricing,home,popup]) assert.ok(html.includes("/gold-indicator-trial"));
  assert.match(css,/grid-template-columns:1fr/);
  for(const html of [index,pricing,home,popup]){
   assert.ok(html.includes('+$1,783.94 net profit'));

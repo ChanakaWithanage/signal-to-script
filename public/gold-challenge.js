@@ -4,6 +4,7 @@ const signed = value => (value > 0 ? '+' : '') + money(value)
 const tone = value => value < 0 ? 'down' : 'up'
 const fields = ['Trade','Lots','Entry','Exit','Swap','Order level','Net P&L','Balance']
 let historyRows = []
+let activePosition = null
 let current, loading = false
 const supportsAlerts = 'Notification' in window
 let enabled = supportsAlerts && Notification.permission === 'granted' && localStorage.getItem('challengeAlerts') === 'yes'
@@ -48,9 +49,24 @@ function selected(){
 function renderRows(){
   const body = el('rows')
   body.replaceChildren()
+  const activeFilter = el('filter').value
+  if(activePosition && (activeFilter === 'All trades' || activeFilter === 'Short' && activePosition.side === 'SELL' || activeFilter === 'Long' && activePosition.side === 'BUY')){
+    const p = activePosition
+    const row = body.insertRow()
+    row.className = 'open-position'
+    const values = ['OPEN · ' + (p.side === 'SELL' ? 'Short' : 'Long'),p.lots,Number(p.entry).toFixed(2),'OPEN', '—', 'TP ' + (Number(p.tp)>0?Number(p.tp).toFixed(2):'—') + ' / SL ' + Number(p.sl).toFixed(2), Number.isFinite(p.lastReportedPnl)?'Unrealized: ' + signed(p.lastReportedPnl):'Open', '—']
+    values.forEach((value,i)=>{
+      const cell = row.insertCell()
+      cell.dataset.label = fields[i]
+      cell.textContent = value
+      if(i === 6 && Number.isFinite(p.lastReportedPnl)) cell.className = tone(Number(p.lastReportedPnl))
+      if(i === 2){const time=document.createElement('small');time.textContent=p.opened+' MT5';cell.append(time)}
+      if(i === 6 && Number.isFinite(p.lastReportedPnl)){const note=document.createElement('small');note.textContent='Broker snapshot, not live';cell.append(note)}
+    })
+  }
   for(const t of selected()){
     const row = body.insertRow()
-    const cells = ['#'+t.id+' '+t.side,t.lots,t.entry.toFixed(2),t.exit.toFixed(2),signed(t.swap),
+    const cells = ['#'+t.id+' '+t.side,t.lots,t.entry.toFixed(2),t.exit.toFixed(2),t.swap == null ? '—' : signed(t.swap),
       t.order?.replace(/^(TP|SL)/,'$1 ') || '—',signed(t.net),money(t.balance)]
     cells.forEach((value,i)=>{
       const cell = row.insertCell()
@@ -77,7 +93,8 @@ el('csv').onclick = ()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 
-function render({trades,updates}){
+function render({trades,updates,position}){
+  activePosition = position || null
   let cents = 30000
   const balances = [300]
   historyRows = trades.map(t=>{
@@ -122,6 +139,7 @@ async function refresh(){
     render(data)
     const fresh = current ? data.updates.filter(u=>!current.updates.some(v=>v.published===u.published)) : []
     current = data
+    refreshEstimate()
     if(enabled) for(const update of fresh){
       try{
         new Notification(update.title,{body:update.message,tag:'gold-'+update.published})
@@ -136,3 +154,33 @@ async function refresh(){
 refresh()
 setInterval(refresh,30000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) refresh()})
+
+let quoting=false, previousQuote, changedAt
+async function refreshEstimate(){
+  const x=current?.position
+  if(!x || quoting || document.hidden) return
+  const panel=el('signal')
+  let output=el('floatingEstimate')
+  if(!output){
+    output=document.createElement('p')
+    output.id='floatingEstimate'
+    output.setAttribute('aria-live','off')
+    panel.append(output)
+  }
+  quoting=true
+  try{
+    const r=await fetch('/api/gold-spot',{signal:AbortSignal.timeout(4900)})
+    if(!r.ok) throw Error()
+    const {price,checked}=await r.json()
+    if(!Number.isFinite(price)||!Number.isFinite(checked)||Date.now()-checked>30000) throw Error()
+    if(previousQuote!==price){previousQuote=price;changedAt=Date.now()}
+    if(Date.now()-changedAt>180000||el('error').textContent) throw Error()
+    const pnl=Math.round((price-x.entry)*x.lots*100*(x.side==='BUY'?1:-1)*100)/100
+    output.className=tone(pnl)
+    output.textContent='Estimated unrealized P&L '+signed(pnl)+' · XAUUSD spot '+price.toFixed(2)+' · '+new Date(checked).toISOString().slice(11,19)+' UTC · Before costs'
+  }catch{
+    output.className=''
+    output.textContent='Unrealized P&L unavailable · Retrying'
+  }finally{quoting=false}
+}
+setInterval(refreshEstimate,5000)

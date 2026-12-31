@@ -148,7 +148,300 @@
       "net": -34.07,
       "swap": 0,
       "order": "SL3685"
+    },
+    {
+      "id": 14,
+      "side": "Short",
+      "lots": 0.01,
+      "opened": "2026-12-14 07:45:05",
+      "closed": "2026-12-14 19:16:13",
+      "entry": 3705.38,
+      "exit": 3658.89,
+      "net": 46.49,
+      "swap": 0
+    },
+    {
+      "id": 15,
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-15 09:33:11",
+      "closed": "2026-12-15 14:57:33",
+      "entry": 3705.98,
+      "exit": 3706.03,
+      "net": 0.05,
+      "swap": 0,
+      "order": "SL3706"
+    },
+    {
+      "id": 16,
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-15 16:06:01",
+      "closed": "2026-12-16 03:02:16",
+      "entry": 3675.95,
+      "exit": 3692.59,
+      "net": 15.97,
+      "swap": -0.67
+    },
+    {
+      "id": 17,
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-16 13:02:24",
+      "closed": "2026-12-16 13:38:43",
+      "entry": 3652.02,
+      "exit": 3664.05,
+      "net": 12.03,
+      "swap": 0,
+      "order": "TP3664"
+    },
+    {
+      "id": 18,
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-16 16:15:47",
+      "closed": "2026-12-16 16:41:34",
+      "entry": 3636.63,
+      "exit": 3636.92,
+      "net": 0.29,
+      "swap": 0,
+      "order": "SL3637"
+    },
+    {
+      "id": 19,
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-16 17:26:06",
+      "closed": "2026-12-16 17:55:19",
+      "entry": 3632.68,
+      "exit": 3624.42,
+      "net": -8.26,
+      "swap": 0,
+      "order": "SL3624.50"
+    },
+    {
+      "id": 20,
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-17 09:37:54",
+      "closed": "2026-12-17 20:20:49",
+      "entry": 3684.31,
+      "exit": 3714.34,
+      "net": 30.03,
+      "swap": 0
+    },
+    {
+      "id": 21,
+      "side": "Short",
+      "lots": 0.01,
+      "opened": "2026-12-18 06:42:07",
+      "closed": "2026-12-18 17:22:55",
+      "entry": 3673.33,
+      "exit": 3638.91,
+      "net": 34.42,
+      "swap": 0
+    },
+    {
+      "id": 22,
+      "brokerId": "206858050",
+      "side": "Short",
+      "lots": 0.01,
+      "opened": "2026-12-21 07:15:02",
+      "closed": "2026-12-21 21:06:36",
+      "entry": 3663.97,
+      "exit": 3618.25,
+      "net": 45.72,
+      "swap": 0
+    },
+    {
+      "id": 23,
+      "brokerId": "207056029",
+      "side": "Short",
+      "lots": 0.01,
+      "opened": "2026-12-22 06:30:40",
+      "closed": "2026-12-23",
+      "entry": 3597.62,
+      "exit": 3604.88,
+      "net": -7.03,
+      "swap": null
+    },
+    {
+      "id": 24,
+      "brokerId": "207335346",
+      "side": "Short",
+      "lots": 0.01,
+      "opened": "2026-12-23 16:08:12",
+      "closed": "2026-12-23 22:17:28",
+      "entry": 3582.66,
+      "exit": 3615.19,
+      "net": -32.59,
+      "gross": -32.53,
+      "commission": -0.06,
+      "swap": 0,
+      "order": "SL3615.00"
+    },
+    {
+      "id": 25,
+      "brokerId": "207443065",
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-24 06:19:00",
+      "closed": "2026-12-28 04:31:08",
+      "entry": 3638.01,
+      "exit": 3604.99,
+      "net": -34.42,
+      "gross": -33.02,
+      "commission": -0.06,
+      "swap": -1.34
+    },
+    {
+      "id": 26,
+      "brokerId": "2075",
+      "side": "Short",
+      "lots": 0.01,
+      "opened": "2026-12-28 06:49:29",
+      "closed": "2026-12-28 18:11:19",
+      "entry": 3611.82,
+      "exit": 3593.89,
+      "net": 17.87,
+      "gross": 17.93,
+      "commission": -0.06,
+      "swap": 0
+    },
+    {
+      "id": 27,
+      "brokerId": "207764422",
+      "side": "Long",
+      "lots": 0.01,
+      "opened": "2026-12-29 06:58:21",
+      "closed": "2026-12-29 16:36:51",
+      "entry": 3606.41,
+      "exit": 3580.53,
+      "net": -25.94,
+      "gross": -25.88,
+      "commission": -0.06,
+      "swap": 0,
+      "order": "SL3580.50"
     }
   ],
-  "updates": []
+  "updates": [
+    {
+      "title": "CLOSED · SELL at 3658.89 · +$46.49",
+      "message": "Trade #14 closed at 19:16:13 MT5 on 14 Dec 2026. Sold 0.01 lots of XAUUSD at 3705.38. Realized challenge balance $645.67.",
+      "published": "2026-12-14T17:39:48Z"
+    },
+    {
+      "title": "CLOSED · BUY at 3692.59 · +$15.97",
+      "message": "Trade #15 closed at 3706.03 for +$0.05. Trade #16 closed at 03:02:16 MT5 on 16 Dec 2026 for +$15.97 after $0.67 swap. Both were 0.01 lot XAUUSD buys. Realized challenge balance $661.69.",
+      "published": "2026-12-16T03:19:46Z"
+    },
+    {
+      "title": "CLOSED · BUY at 3624.42 · −$8.26",
+      "message": "16 Dec 2026 · Three more 0.01 lot XAUUSD buys closed. #17 +$12.03, #18 +$0.29 and #19 −$8.26. Combined net +$4.06. Realized balance $665.75.",
+      "published": "2026-12-17T03:05:23Z"
+    },
+    {
+      "title": "OPEN · BUY XAUUSD at 3684.31",
+      "message": "0.01 lot opened 17 Dec 2026 at 09:37:54 MT5. Stop loss 3649.00. No take profit set. Realized balance $665.75.",
+      "published": "2026-12-17T09:33:29Z"
+    },
+    {
+      "title": "CLOSED · BUY at 3714.34 · +$30.03",
+      "message": "Trade #20 closed on 17 Dec 2026 at 20:20:49 MT5. Bought 0.01 lot of XAUUSD at 3684.31 and exited at 3714.34. Realized balance $695.78.",
+      "published": "2026-12-17T18:27:57Z"
+    },
+    {
+      "title": "OPEN · SELL XAUUSD at 3673.33",
+      "message": "0.01 lot opened 18 Dec 2026 at 06:42:07 MT5. Take profit 3585.00 · Stop loss 3713.00. Realized balance $695.78.",
+      "published": "2026-12-18T04:49:44Z"
+    },
+    {
+      "title": "CLOSED · SELL at 3638.91 · +$34.42",
+      "message": "Trade #21 closed on 18 Dec 2026 at 17:22:55 MT5. Sold 0.01 lot of XAUUSD at 3673.33 and exited at 3638.91. Realized balance $730.20.",
+      "published": "2026-12-18T15:24:55Z"
+    },
+    {
+      "title": "OPEN · SELL XAUUSD at 3663.97",
+      "message": "0.01 lot opened 21 Dec 2026 at 07:15:02 MT5. Take profit 3582.00 · Stop loss 3692.00. Realized balance $730.20.",
+      "published": "2026-12-21T05:16:04Z"
+    },
+    {
+      "title": "OPEN · SELL XAUUSD at 3663.97",
+      "message": "Trade #206858050 opened 21 Dec 2026 at 07:15:02 MT5. Short 0.01 lots at 3663.97. Take profit 3582.00 · Stop loss 3692.00. Last reported price 3664.51 with unrealized P&L -0.54 USDx (snapshot; not live). Realized challenge balance remains $730.20.",
+      "published": "2026-12-21T04:15:02Z"
+    },
+    {
+      "title": "CLOSED · SELL at 3618.25 · +$45.72",
+      "message": "Trade #22 closed on 21 Dec 2026 at 21:06:36 MT5. Sold 0.01 lot of XAUUSD at 3663.97 and exited at 3618.25. Realized balance $775.92.",
+      "published": "2026-12-21T19:16:49Z"
+    },
+    {
+      "title": "OPEN · SELL XAUUSD at 3597.62",
+      "message": "0.01 lot of XAUUSD+ opened 22 Dec 2026 at 06:30:40 MT5. Take profit 3455.00 · Stop loss 3631.00. Realized balance $775.92.",
+      "published": "2026-12-22T08:09:00Z"
+    },
+    {
+      "title": "CLOSED · SELL at 3604.88 · −$7.03",
+      "message": "Trade #23 closed on 23 Dec 2026. We exited the 0.01 lot XAUUSD+ short from 3597.62 at 3604.88 as bullish momentum returned. Net loss $7.03. Realized balance $768.89.",
+      "published": "2026-12-23T08:39:19Z"
+    },
+    {
+      "title": "OPEN · SELL XAUUSD at 3582.66",
+      "message": "0.01 lot of XAUUSD+ opened 23 Dec 2026 at 16:08:12 MT5. Take profit 3455.00 · Stop loss 3615.00. Realized balance $768.89.",
+      "published": "2026-12-23T16:20:54Z"
+    },
+    {
+      "title": "CLOSED · SELL at 3615.19 · −$32.59",
+      "message": "Trade #24 closed on 23 Dec 2026 at 22:17:28 MT5. The 0.01 lot XAUUSD+ short from 3582.66 hit its 3615.00 stop and filled at 3615.19. Net loss $32.59 including $0.06 in costs. Realized balance $736.30.",
+      "published": "2026-12-24T02:33:27Z"
+    },
+    {
+      "title": "OPEN · BUY XAUUSD at 3638.01",
+      "message": "0.01 lot of XAUUSD+ opened 24 Dec 2026 at 06:19:00 MT5. Take profit 3684.00 · Stop loss 3605.00. Realized balance $736.30.",
+      "published": "2026-12-24T04:23:08Z"
+    },
+    {
+      "title": "OPEN · SELL XAUUSD at 3611.82",
+      "message": "0.01 lot of XAUUSD+ · Take profit 3550.00 · Stop loss 3645.00. The Dec 24 BUY result is pending and excluded from totals.",
+      "published": "2026-12-28T04:57:28Z"
+    },
+    {
+      "title": "CLOSED · BUY at 3604.99 · −$34.42",
+      "message": "Trade #25 closed 28 Dec 2026 at 04:31:08 MT5. The 0.01 lot BUY from 3638.01 lost $34.42 including $1.40 in costs. Realized balance $701.88. The SELL at 3611.82 remains open.",
+      "published": "2026-12-28T04:59:32Z"
+    },
+    {
+      "title": "CLOSED · SELL at 3593.89 · +$17.87",
+      "message": "Trade #26 closed 28 Dec 2026 at 18:11:19 MT5. The 0.01 lot XAUUSD+ short from 3611.82 earned $17.87 after $0.06 commission. Realized balance $719.75. No open position.",
+      "published": "2026-12-28T16:15:48Z"
+    },
+    {
+      "title": "OPEN · BUY XAUUSD at 3606.41",
+      "message": "0.01 lot of XAUUSD+ opened 29 Dec 2026 at 06:58:21 MT5. Take profit 3640.00 · Stop loss 3580.50. Realized balance $719.75.",
+      "published": "2026-12-29T07:24:32Z"
+    },
+    {
+      "title": "CLOSED · BUY at 3580.53 · −$25.94",
+      "message": "Trade #27 closed 29 Dec 2026 at 16:36:51 MT5. The 0.01 lot XAUUSD+ BUY from 3606.41 hit its 3580.50 stop and filled at 3580.53. Net loss $25.94 including $0.06 commission. Realized balance $693.81. No open position.",
+      "published": "2026-12-30T03:11:18Z"
+    },
+    {
+      "title": "OPEN · BUY XAUUSD at 3563.38",
+      "message": "Trade #207947774 opened 30 Dec 2026 at 09:24:39 MT5 server time. BUY 0.01 lot XAUUSD.s at 3563.38. Take profit 3597.00 · Stop loss 3529.00. Last reported price 3563.06, unrealized P&L −0.32 USDx (snapshot, not live). Realized challenge balance remains $693.81.",
+      "published": "2026-12-30T07:26:00Z"
+    }
+  ],
+  "position": {
+    "id": "207947774",
+    "side": "BUY",
+    "symbol": "XAUUSD.s",
+    "lots": 0.01,
+    "opened": "2026-12-30 09:24:39",
+    "entry": 3563.38,
+    "tp": 3597,
+    "sl": 3529,
+    "lastReportedPrice": 3563.06,
+    "lastReportedPnl": -0.32,
+    "reportedAt": "Broker snapshot supplied 2026-12-30; exact capture time unavailable"
+  }
 }
